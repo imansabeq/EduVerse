@@ -30,7 +30,8 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 - [Web UI by Role](#-web-ui-by-role)
 - [API Endpoints](#-api-endpoints)
 - [Roadmap](#-roadmap)
-- [Team & Credits](#-team--credits)
+- [Team](#-team)
+- [Author](#-author)
 
 ---
 
@@ -340,15 +341,14 @@ All routes require `Authorization: Bearer <token>` except register and login. Er
 
 ---
 
-## 👥 Team & Credits
+## 👥 Team
 
 A graduation project for the **Software Technology** programme (B.Tech in ICT).
 
-| Name | Contribution |
-|---|---|
-| **Iman Sabeq** | Backend API, database model, web UI, attendance token design, Gemini integration |
-| Abdelrhman Muharram | Project team |
-| Haroun Mousa | Project team |
+- Iman Sabeq
+- Mostafa Asem
+- Abdelrahman Muharram
+- Haroon Mousa
 
 **Supervisors:** Dr. Eman Monier · Hanaa
 
@@ -360,3 +360,9 @@ A graduation project for the **Software Technology** programme (B.Tech in ICT).
 - Change every demo password and remove the seeded accounts.
 - Restrict CORS in `Program.cs` — it is deliberately open now so a Flutter client can talk to the API during development.
 - Keep `appsettings.json` out of version control, and rotate the Gemini key if it is ever exposed.
+
+---
+
+## 👤 Author
+
+**Iman Sabeq** · [LinkedIn](https://www.linkedin.com/in/imansabeq)
