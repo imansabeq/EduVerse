@@ -1,286 +1,362 @@
-# EduVerse Backend (ASP.NET Core Web API)
+# 🎓 EduVerse: Full-Stack Learning Management System with Rotating-QR Attendance & AI Study Tools
 
-The server part of EduVerse: login, courses, QR attendance, course materials, AI quiz/summary/assistant, and a dashboard per role. Flutter apps and web pages talk to it with JSON.
+**JSON Web API (ASP.NET Core 8) · Server-Rendered Web UI (Razor + Bootstrap 5) · EF Core · SQLite / SQL Server · JWT + Cookie Authentication · Google Gemini AI**
 
-- Language/framework: C# on ASP.NET Core, .NET 8
-- Database: **SQLite by default** (one file, `eduverse.db`). You do **not** need SQL Server or any database installed.
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core%208-239120?style=flat&logo=csharp&logoColor=white)
+![EF Core](https://img.shields.io/badge/ORM-EF%20Core-512BD4?style=flat)
+![Database](https://img.shields.io/badge/Database-SQLite%20%7C%20SQL%20Server-003B57?style=flat&logo=sqlite&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Razor%20%2B%20Bootstrap%205-7952B3?style=flat&logo=bootstrap&logoColor=white)
+![Auth](https://img.shields.io/badge/Auth-JWT%20%2B%20Cookie-000000?style=flat&logo=jsonwebtokens&logoColor=white)
+![AI](https://img.shields.io/badge/AI-Google%20Gemini-8E75B2?style=flat&logo=googlegemini&logoColor=white)
+
+EduVerse is a university graduation project: a complete learning platform where an **admin** runs the institution, **instructors** run their courses, and **students** attend, read, and get tested. It ships as **one ASP.NET Core application that serves two surfaces at once** — a JWT-secured JSON API for mobile clients and a server-rendered Razor website for the browser — over a single database and a single `dotnet run`.
+
+Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose token is recomputed every 5 seconds from a server-only secret, so a screenshot forwarded to an absent friend is dead before it can be used. **Course material becomes study material**: Google Gemini generates quizzes from a lecture file, summarizes it, and answers student questions grounded in the course's own documents.
 
 ---
 
-## Run it on Kali Linux (step by step)
+## 📌 Table of Contents
+- [Why This Project](#-why-this-project)
+- [Feature Matrix](#-feature-matrix)
+- [System Architecture](#-system-architecture)
+- [The Rotating QR Code](#-the-rotating-qr-code)
+- [AI Features (Gemini)](#-ai-features-gemini)
+- [Tech Stack](#-tech-stack)
+- [Data Model](#-data-model)
+- [Project Structure](#-project-structure)
+- [Quick Start](#-quick-start)
+- [Demo Accounts](#-demo-accounts)
+- [Web UI by Role](#-web-ui-by-role)
+- [API Endpoints](#-api-endpoints)
+- [Roadmap](#-roadmap)
+- [Team & Credits](#-team--credits)
 
-Copy each command exactly. Lines starting with `#` are comments, do not type them.
+---
 
-### Step 1. Install the .NET 8 SDK
+## 🌍 Why This Project
 
-The SDK is the toolbox that builds and runs C# programs.
+Attendance in a lecture hall is still taken by calling names or passing a paper sheet, and it is trivially gamed: sign for a friend, send a photo of the sheet, walk in twenty minutes late. Course material is uploaded to a group chat and never read. Quizzes are written by hand, one question at a time, by a lecturer who already has forty other things to do.
 
-```bash
-sudo apt update
-sudo apt install -y curl ca-certificates libicu-dev
-curl -L https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
-chmod +x dotnet-install.sh
-./dotnet-install.sh --channel 8.0
+EduVerse treats all three as one problem. A course is a container that holds its own students, its own files, its own attendance sessions and its own quizzes. Everything a student can see is scoped to a course they are actually enrolled in, everything an instructor can change is scoped to a course they actually own, and the admin is the only one who creates accounts at all.
+
+---
+
+## ✨ Feature Matrix
+
+| Area | Admin | Instructor | Student |
+|---|---|---|---|
+| **Accounts** | Create, edit, delete, reset password, search | View students in own courses | Own profile page |
+| **Courses** | Create, edit, delete, search, assign instructor | View own courses | Browse catalog, enroll |
+| **Enrollment** | Add or remove a student from any course | Add or remove students from own course | Enroll / leave |
+| **Materials** | View and download | Upload, list, open, download, delete | List and download (enrolled only) |
+| **Attendance** | View sessions and records per course | Start session, show live QR, close session | Scan/enter the code, view own history |
+| **Quizzes** | View | Create manually or generate with AI, view results | Take quiz, see own score |
+| **Reports** | Course report + CSV export | Attendance CSV, quiz results CSV, course report CSV | — |
+| **AI** | — | Generate quiz, summarize material | Summarize material, ask the assistant |
+
+Role enforcement is not a UI trick. Every API controller checks the caller's role **and** their relationship to the specific course being touched, through a single `CourseAccess` service.
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                     ┌───────────────────────────────────────┐
+                     │               Clients                 │
+                     │   Browser (Razor UI)  ·  Flutter app  │
+                     └───────────────────┬───────────────────┘
+                                         │
+   ┌─────────────────────────────────────┴─────────────────────────────────────┐
+   │                        EduVerse.Api  ·  ASP.NET Core 8                     │
+   │                                                                            │
+   │   Controllers/                │   Controllers/Web/                         │
+   │   ─────────────               │   ───────────────                          │
+   │   JSON API under /api         │   Razor MVC pages                          │
+   │   JWT bearer authentication   │   Cookie authentication                    │
+   │   Swagger at /swagger         │   Bootstrap 5 + ViewModels                 │
+   │                               │                                            │
+   │   Services/                                                                │
+   │   ─────────                                                                │
+   │   PasswordService        ·  PBKDF2 password hashing                        │
+   │   TokenService           ·  JWT issue & validate                           │
+   │   AttendanceTokenService ·  HMAC-SHA256 rotating QR token                  │
+   │   FileStorageService     ·  random-name storage in uploads/                │
+   │   MaterialContentService ·  text extraction for AI context                 │
+   │   CourseAccess           ·  role + ownership checks per course             │
+   │   GeminiService          ·  quiz / summary / assistant                     │
+   └───────────────┬─────────────────────────────────────┬──────────────────────┘
+                   │                                     │
+              EF Core                                HTTPS
+                   ▼                                     ▼
+        ┌──────────────────────┐              ┌──────────────────────┐
+        │  SQLite (default)    │              │  Google Gemini API   │
+        │  eduverse.db         │              │  quiz · summary ·    │
+        │  ── or ──            │              │  assistant           │
+        │  SQL Server          │              └──────────────────────┘
+        └──────────────────────┘
 ```
 
-(Official installer from Microsoft: https://learn.microsoft.com/dotnet/core/install/linux-scripted-manual)
+The two authentication schemes coexist deliberately. JWT stays the **default** scheme so `/api` and Swagger behave exactly as they always have, while only the web controllers opt into cookies with `[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]`. Adding the website did not change a single line of the API's contract.
 
-It installs into `~/.dotnet`. Tell your terminal where it is. Kali uses `zsh` by default, so use the first block. If you changed to bash, use the second.
+---
 
-```bash
-# zsh (Kali default)
-echo 'export DOTNET_ROOT=$HOME/.dotnet' >> ~/.zshrc
-echo 'export PATH=$PATH:$HOME/.dotnet:$HOME/.dotnet/tools' >> ~/.zshrc
-source ~/.zshrc
+## 🔐 The Rotating QR Code
+
+**The problem.** A static QR code on a projector is a photo away from being shared with someone who is not in the room.
+
+**The design.** No token is ever stored. The server recomputes it on demand from a per-session secret:
+
+```text
+window = unix_time_seconds / 5
+token  = HMAC-SHA256(key = session.secret, message = "sessionId:window")[0..6]   // 12 hex chars
 ```
 
-```bash
-# bash
-echo 'export DOTNET_ROOT=$HOME/.dotnet' >> ~/.bashrc
-echo 'export PATH=$PATH:$HOME/.dotnet:$HOME/.dotnet/tools' >> ~/.bashrc
-source ~/.bashrc
+- The **session secret is random, created with the session, and never leaves the server**, so no client can predict a future token or forge one.
+- The instructor's page polls `GET /api/attendance/sessions/{id}/token` and redraws the QR; the response also says exactly when the current token dies.
+- A check-in is accepted only if the token matches the **current** window **or the one immediately before it** — a deliberate tolerance for network delay, so a code scanned at 4.9 s is not rejected when the request lands at 5.1 s. Anything older is refused.
+- Net effect: **a shared screenshot is useless within about ten seconds.**
+
+Validation uses `CryptographicOperations.FixedTimeEquals`, so response timing does not leak how many characters of a guessed token were right. On top of that, the server rejects students who are not enrolled in the course, a second check-in for the same session (also backed by a database unique index), and sessions that have already ended.
+
+The whole mechanism lives in one commented file: [`Services/AttendanceTokenService.cs`](Services/AttendanceTokenService.cs).
+
+---
+
+## 🤖 AI Features (Gemini)
+
+| Endpoint | Who | What it does |
+|---|---|---|
+| `POST /api/ai/quiz` | Instructor (own course) | Generates questions from one material or the whole course and **saves the quiz** |
+| `POST /api/ai/summarize` | Course members | Condenses one material into a study summary |
+| `POST /api/ai/ask` | Enrolled student | Answers a question using the course's own materials as context |
+
+The AI features are **off until a key is configured**. Without one, these three endpoints answer `503` with a clear message while the rest of the platform keeps working normally — a missing key degrades one feature instead of breaking the app.
+
+The assistant can read `.txt`, `.md`, `.csv` and `.pdf` material up to 10 MB. Other file types can still be uploaded, downloaded and shared; the AI simply skips them.
+
+> [!IMPORTANT]
+> The Gemini key lives in `appsettings.json`, which is **excluded by `.gitignore`**. Never commit it, and rotate it if it is ever exposed.
+
+---
+
+## 🧱 Tech Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language / runtime | C# 12 · .NET 8 | Single runtime for API and web |
+| Web framework | ASP.NET Core MVC + Razor Views | Server-rendered pages, no separate frontend build |
+| API docs | Swagger / OpenAPI | Every endpoint testable from the browser |
+| ORM | Entity Framework Core | Code-first model, provider switch by config |
+| Database | SQLite (default) · SQL Server (optional) | Clone and run with zero setup; graduate to SQL Server by changing one setting |
+| Authentication | JWT bearer (API) + Cookie (web) | Mobile-ready API without compromising the site |
+| Password storage | PBKDF2 with per-user salt | Never store a plaintext password |
+| Styling | Bootstrap 5 | Fast, consistent, responsive UI |
+| AI | Google Gemini | Quiz generation, summarization, grounded Q&A |
+| File storage | Local `uploads/` with random names | Original filename kept in the database, not on disk |
+
+---
+
+## 🗄️ Data Model
+
+```text
+User ──┬──< Enrollment >──┬── Course ──< Material
+       │                  │
+       │                  ├──< AttendanceSession ──< AttendanceRecord >── User
+       │                  │
+       │                  └──< Quiz ──< Question ──< QuestionOption
+       │                                    │
+       └──< QuizAttempt ────────────────────┘
 ```
 
-Check it worked:
+| Entity | Purpose |
+|---|---|
+| `User` | One row per account; `Role` is `Admin`, `Instructor` or `Student` |
+| `Course` | Title, code, description, owning instructor |
+| `Enrollment` | Many-to-many between students and courses |
+| `Material` | Uploaded file: stored path, original name, content type, size |
+| `AttendanceSession` | An open/closed window with its own secret and expiry |
+| `AttendanceRecord` | One check-in, unique per (session, student) |
+| `Quiz` / `Question` / `QuestionOption` | Quiz attached to a course, optionally to one material |
+| `QuizAttempt` | A student's submitted answers and score |
 
-```bash
-dotnet --version
+---
+
+## 📁 Project Structure
+
+```text
+Controllers/           JSON API endpoints (/api)
+Controllers/Web/       Razor MVC controllers (browser pages)
+DTOs/                  Request and response shapes for the API
+Models/Entities.cs     EF Core entities and the role constants
+Data/                  DbContext + demo data seeder
+Services/              Hashing, JWT, QR token, file storage, Gemini, access rules
+ViewModels/            Shapes passed to Razor views
+Views/                 Razor pages, grouped by area
+wwwroot/               Static assets (site CSS)
+Properties/            Launch settings (port 5080)
+EduVerse.http          Ready-made request for every flow (VS Code REST Client)
 ```
 
-You should see a number starting with `8.`
+---
 
-### Step 2. Get the project files
+## 🚀 Quick Start
 
-Pick ONE way.
-
-**A. You have `eduverse-setup.sh`** (it creates every file for you):
+**Requirements:** .NET 8 SDK and nothing else. No database server needed.
 
 ```bash
-bash eduverse-setup.sh
-```
-
-**B. You have `eduverse-backend.zip`:**
-
-```bash
-sudo apt install -y unzip
-unzip eduverse-backend.zip
-```
-
-Both give you a folder called `eduverse-backend`. Go into it:
-
-```bash
-cd eduverse-backend
-```
-
-### Step 3. Download the libraries (restore)
-
-```bash
+git clone https://github.com/imansabeq/EduVerse.git
+cd EduVerse
 dotnet restore
-```
-
-This needs internet the first time. It downloads the packages the project uses (a "package" is a ready-made library).
-
-### Step 4. Run the server
-
-```bash
 dotnet run
 ```
 
-The first run builds the project, creates `eduverse.db` and fills it with demo data. When you see `Now listening on: http://localhost:5080` it is running. Leave this terminal open. Stop the server with `Ctrl+C`.
+The first run creates `eduverse.db` and seeds demo data. When the console prints `Now listening on: http://localhost:5080`:
 
-### Step 5. Open Swagger and log in
+- **Web UI** → http://localhost:5080
+- **Swagger** → http://localhost:5080/swagger
 
-Swagger is a web page that lets you try every endpoint by clicking. Open in your browser:
+### Configuration
 
-**http://localhost:5080/swagger**
+`appsettings.json` is not in the repository (it holds secrets). Create it next to `EduVerse.Api.csproj`:
 
-1. Click `POST /api/auth/login` -> **Try it out**.
-2. Use this body and click **Execute**:
-   ```json
-   { "email": "admin@eduverse.local", "password": "Admin@123" }
-   ```
-3. Copy the long `token` value from the response.
-4. Click the green **Authorize** button at the top, paste the token, click **Authorize**.
-5. Now try `GET /api/dashboard/admin`.
+```json
+{
+  "Database": { "Provider": "Sqlite" },
+  "ConnectionStrings": {
+    "Sqlite": "Data Source=eduverse.db",
+    "SqlServer": "Server=localhost;Database=EduVerse;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Key": "replace-with-a-random-string-at-least-32-characters-long",
+    "Issuer": "EduVerse",
+    "Audience": "EduVerse"
+  },
+  "Gemini": {
+    "ApiKey": "",
+    "Model": "gemini-2.5-flash"
+  }
+}
+```
 
-### If something fails
+To enable the AI features, put a key from https://aistudio.google.com/apikey into `Gemini:ApiKey` — or skip the file edit entirely:
 
-| What you see | What to do |
+```bash
+export Gemini__ApiKey="your-key"
+dotnet run
+```
+
+### Switching to SQL Server
+
+Set `"Database": { "Provider": "SqlServer" }` and point `ConnectionStrings:SqlServer` at your server. Nothing else changes. Tables are created with `EnsureCreated`; the project does not use EF migrations.
+
+### Common issues
+
+| Symptom | Fix |
 |---|---|
-| `dotnet: command not found` | Redo the PATH lines in Step 1, or open a new terminal. |
-| `Couldn't find a valid ICU package` | `sudo apt install -y libicu-dev`, then run again. |
-| `Unable to find package ...` / restore fails | Check your internet, then run `dotnet restore` again. |
-| `Address already in use` | Another program uses port 5080. Run `dotnet run --urls http://localhost:5090` and open `:5090/swagger`. |
-| `401 Unauthorized` in Swagger | You did not click **Authorize** with a fresh token, or it expired (8 hours). Log in again. |
-| `403 Forbidden` | Your role is not allowed there (for example a student calling an instructor endpoint). Log in as the right user. |
-| Want a clean start | Stop the server, delete `eduverse.db` and the `uploads` folder, run `dotnet run` again. |
-| A build error with `error CS...` | Copy the whole error line and send it to your teammate or to me. |
+| `dotnet: command not found` | Install the .NET 8 SDK, or open a new terminal after adding it to `PATH` |
+| `Couldn't find a valid ICU package` | `sudo apt install -y libicu-dev` |
+| `Address already in use` | `dotnet run --urls http://localhost:5090` |
+| `401 Unauthorized` in Swagger | Click **Authorize** with a fresh token (they expire after 8 hours) |
+| `403 Forbidden` | The role is not allowed there — log in as the right user |
+| AI endpoints return `503` | No Gemini key configured; everything else still works |
+| Want a clean slate | Stop the server, delete `eduverse.db` and `uploads/`, run again |
 
 ---
 
-## Demo accounts (created on first run)
+## 👤 Demo Accounts
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@eduverse.local | Admin@123 |
-| Instructor | sara@eduverse.local | Instructor@123 |
-| Instructor | omar@eduverse.local | Instructor@123 |
-| Student | mona@eduverse.local | Student@123 |
-| Student | youssef@eduverse.local | Student@123 |
-| Student | nour@eduverse.local | Student@123 |
-| Student | karim@eduverse.local | Student@123 |
+| Admin | `admin@eduverse.local` | `Admin@123` |
+| Instructor | `sara@eduverse.local` | `Instructor@123` |
+| Instructor | `omar@eduverse.local` | `Instructor@123` |
+| Student | `mona@eduverse.local` | `Student@123` |
+| Student | `youssef@eduverse.local` | `Student@123` |
+| Student | `nour@eduverse.local` | `Student@123` |
+| Student | `karim@eduverse.local` | `Student@123` |
 
-Demo data: 3 courses (CS101, CS230 by Dr. Sara; CS310 by Dr. Omar), enrollments, one finished attendance session with 2 check-ins, one **open** attendance session (id 2, open 7 days) for demoing check-in, and two sample text materials. Public sign-up (`POST /api/auth/register`) always creates a Student; admins create instructors with `POST /api/users`.
+Seeded data: three courses (CS101 and CS230 taught by Dr. Sara, CS310 by Dr. Omar), enrollments, one finished attendance session with check-ins, one **open** session for demoing the live QR, and sample materials.
 
----
-
-## The rotating QR code (attendance)
-
-Goal: stop a student sending a screenshot of the QR code to a friend who is not in class.
-
-1. The instructor starts a session: `POST /api/attendance/sessions`. The server creates a random **secret** for that session. The secret never leaves the server.
-2. Every 5 seconds the code changes. The server computes it from three things:
-   `token = HMAC-SHA256( secret, "sessionId:window" )` where `window = unix seconds / 5`.
-   (HMAC is a one-way scrambling function: without the secret nobody can calculate or guess a valid code.)
-3. The instructor's screen asks `GET /api/attendance/sessions/{id}/token` every second or two and redraws the QR with the token it gets (the answer also says when that token ends).
-4. A student scans and sends `POST /api/attendance/checkin` with `sessionId` and `token`. The server accepts it only if the token matches the **current** 5-second window or the **one just before** (a small allowance for network delay). Anything older is rejected, so a shared screenshot is dead in about 10 seconds.
-5. The server also rejects: students not enrolled in the course, a second check-in for the same session (also enforced by a database unique index), and sessions that ended.
-
-The code with comments is in `Services/AttendanceTokenService.cs`.
+> [!WARNING]
+> These accounts are for local demos only. Change `Jwt:Key` and every demo password before exposing the app anywhere.
 
 ---
 
-## AI features (Gemini)
+## 🖥️ Web UI by Role
 
-Endpoints: `POST /api/ai/quiz`, `POST /api/ai/summarize`, `POST /api/ai/ask`.
+| Role | Pages |
+|---|---|
+| **Everyone** | `/Account/Login` · `/` redirects to the dashboard for the signed-in role · `/Profile` |
+| **Admin** | Dashboard with institution-wide numbers · Users list, create, edit, delete, reset password, search · Courses list, create, edit, delete, search |
+| **Instructor** | My courses · Course students (add / remove) · Attendance sessions and the **live rotating QR** page · Materials (upload, open, download, delete) · Quizzes list, manual creation and **AI generate** · Quiz results and CSV export · Course report and CSV export |
+| **Student** | Course catalog and enroll · My courses · Materials list and download · Attendance check-in · My attendance · Quizzes and results · AI assistant |
 
-**They are OFF until you add a Gemini API key.** Without a key they answer **HTTP 503** with a clear message. The rest of the API works normally.
+### Demo the rotating QR in two windows
 
-To turn them on:
-
-1. Get a free key at https://aistudio.google.com/apikey
-2. Open `appsettings.json` and replace `PASTE_YOUR_GEMINI_KEY_HERE` in the `Gemini` section with your key.
-   (Or, without editing the file: `export Gemini__ApiKey="your-key"` before `dotnet run`.)
-3. Restart the server.
-
-The model name is the `Gemini:Model` setting (default `gemini-2.5-flash`). If Google retires that name and you get a 502 error mentioning the model, set another current model name from https://ai.google.dev/gemini-api/docs/models.
-
-What the AI can read: `.txt`, `.md`, `.csv` and `.pdf` (up to 10 MB) materials. `.docx`, `.pptx` and images can be uploaded and downloaded but the AI skips them.
-
-**Never share or upload your key.** Do not commit it to git.
+1. Sign in as `sara@eduverse.local`, open a course, go to **Attendance**, then **Start session & show QR**.
+2. The code and its text token change every 5 seconds; the page also counts check-ins live.
+3. In a private window, sign in as `mona@eduverse.local`, open **Attendance Check-in**, and enter the session number with the current code.
+4. The check-in appears on the instructor's page within a second — and the code you copied a minute ago is already rejected.
 
 ---
 
-## Endpoints
+## 🔌 API Endpoints
 
-All need `Authorization: Bearer <token>` except register/login. Errors always look like `{ "status": 403, "title": "...", "detail": "..." }`.
+All routes require `Authorization: Bearer <token>` except register and login. Errors are RFC 7807 problem details: `{ "status": 403, "title": "...", "detail": "..." }`.
 
 | Area | Endpoint | Who |
 |---|---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | public / any |
-| Users | `GET /api/users`, `POST /api/users` | Admin (+Instructor can list students) / Admin |
-| Courses | `GET /api/courses`, `GET /api/courses/{id}`, `POST /api/courses` | any / any / Admin, Instructor |
-| | `GET /api/courses/catalog`, `POST /api/courses/{id}/enroll` | Student |
-| | `GET/POST /api/courses/{id}/students`, `DELETE /api/courses/{id}/students/{studentId}` | Admin, course's Instructor |
-| Attendance | `POST /api/attendance/sessions`, `GET /api/attendance/sessions/{id}/token`, `POST .../close` | Instructor (own course) |
-| | `POST /api/attendance/checkin`, `GET /api/attendance/my` | Student |
-| | `GET /api/attendance/sessions?courseId=`, `GET /api/attendance/sessions/{id}/records` | Admin, course's Instructor |
-| Materials | `POST /api/courses/{id}/materials` (multipart: Title, File), `DELETE /api/materials/{id}` | Instructor (own course) |
-| | `GET /api/courses/{id}/materials`, `GET /api/materials/{id}/download` | course's Instructor, Admin, enrolled Student |
-| Quizzes | `GET /api/quizzes?courseId=`, `GET /api/quizzes/{id}`, `POST /api/quizzes/{id}/submit` | members / members (students get no answers) / Student |
-| AI | `POST /api/ai/quiz` | Instructor |
-| | `POST /api/ai/summarize` | course members |
-| | `POST /api/ai/ask` | Student |
-| Dashboards | `GET /api/dashboard/admin`, `/instructor`, `/student` | matching role |
+| Auth | `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/me` | public / public / any |
+| Users | `GET /api/users` · `POST /api/users` | Admin (instructors may list students) / Admin |
+| Courses | `GET /api/courses` · `GET /api/courses/{id}` · `POST /api/courses` | any / any / Admin, Instructor |
+| | `GET /api/courses/catalog` · `POST /api/courses/{id}/enroll` | Student |
+| | `GET/POST /api/courses/{id}/students` · `DELETE /api/courses/{id}/students/{studentId}` | Admin, course instructor |
+| Attendance | `POST /api/attendance/sessions` · `GET /api/attendance/sessions/{id}/token` · `POST .../close` | Instructor (own course) |
+| | `POST /api/attendance/checkin` · `GET /api/attendance/my` | Student |
+| | `GET /api/attendance/sessions?courseId=` · `GET /api/attendance/sessions/{id}/records` | Admin, course instructor |
+| Materials | `POST /api/courses/{id}/materials` (multipart) · `DELETE /api/materials/{id}` | Instructor (own course) |
+| | `GET /api/courses/{id}/materials` · `GET /api/materials/{id}/download` | Course members, Admin |
+| Quizzes | `GET /api/quizzes?courseId=` · `GET /api/quizzes/{id}` · `POST /api/quizzes/{id}/submit` | Course members (students never receive the answer key) |
+| AI | `POST /api/ai/quiz` · `POST /api/ai/summarize` · `POST /api/ai/ask` | Instructor / course members / Student |
+| Dashboards | `GET /api/dashboard/admin` · `/instructor` · `/student` | Matching role |
 
-`EduVerse.http` has a ready example for every flow (VS Code with the "REST Client" extension).
-
-Upload limits and allowed file types are in the `Storage` section of `appsettings.json`. Files are saved in the `uploads` folder under random names.
+`EduVerse.http` contains a working request for every flow.
 
 ---
 
-## Switch to SQL Server (optional)
+## 🗺️ Roadmap
 
-Only if your team has a SQL Server. In `appsettings.json`:
-
-1. Set `"Database": { "Provider": "SqlServer" }`
-2. Edit the `ConnectionStrings:SqlServer` text to point to your server.
-
-Restart. The tables and demo data are created on first run. Nothing else changes. (Tables are created automatically with `EnsureCreated`; the project does not use EF migrations.)
+- [x] JSON API with JWT auth, role-based access and Swagger
+- [x] Rotating-QR attendance with server-side HMAC tokens
+- [x] File materials with safe random-name storage
+- [x] Quizzes, attempts, scoring and per-quiz results
+- [x] Gemini quiz generation, summarization and grounded assistant
+- [x] Server-rendered web UI covering all three roles, with CSV exports
+- [ ] **Flutter mobile client** (the API is already shaped for it)
+- [ ] SQL Server deployment for the university demo
+- [ ] Notifications (email / push) for new materials, quizzes and attendance
+- [ ] EF Core migrations to replace `EnsureCreated` for safe schema evolution
 
 ---
 
-## Before real use
+## 👥 Team & Credits
 
-- Change `Jwt:Key` in `appsettings.json` to your own long random text (32+ characters).
-- Change the demo passwords.
-- The API allows requests from any website (CORS open) to make Flutter/web development easy. Restrict it in `Program.cs` before publishing.
+A graduation project for the **Software Technology** programme (B.Tech in ICT).
 
-## Folders
+| Name | Contribution |
+|---|---|
+| **Iman Sabeq** | Backend API, database model, web UI, attendance token design, Gemini integration |
+| Abdelrhman Muharram | Project team |
+| Haroun Mousa | Project team |
 
-```
-Controllers/   the HTTP endpoints
-DTOs/          the JSON shapes sent and received
-Models/        database tables (C# classes)
-Data/          database context + demo data
-Services/      password hashing, JWT, QR token, Gemini, file storage
-Properties/    run settings (port 5080)
-```
+**Supervisors:** Dr. Eman Monier · Hanaa
 
-## Appendix: Windows / macOS
+---
 
-- **Windows:** install the .NET 8 SDK from https://dotnet.microsoft.com/download/dotnet/8.0 , open PowerShell in the folder, then `dotnet restore` and `dotnet run`. To rebuild the folder from the script: `powershell -ExecutionPolicy Bypass -File eduverse-setup.ps1`.
-- **macOS:** same installer page (choose macOS), then `bash eduverse-setup.sh`, `cd eduverse-backend`, `dotnet restore`, `dotnet run`.
-- The Swagger address is the same: http://localhost:5080/swagger
+## ⚖️ Before Real Use
 
-## Web UI
-
-The project now also serves a server-rendered website (Razor views + Bootstrap) next to
-the API. Same app, same database, same run command.
-
-### Run it
-
-```bash
-cd eduverse-backend
-dotnet run
-```
-
-Then open **http://localhost:5080** and log in. The API and Swagger are untouched:
-Swagger is still at **http://localhost:5080/swagger**.
-
-### Demo logins
-
-| Role       | Email               | Password      |
-| ---------- | ------------------- | ------------- |
-| Admin      | admin@eduverse.local | Admin@123    |
-| Instructor | sara@eduverse.local  | Instructor@123 |
-| Instructor | omar@eduverse.local  | Instructor@123 |
-| Student    | mona@eduverse.local  | Student@123   |
-| Student    | youssef@eduverse.local | Student@123 |
-
-### Pages by role
-
-- **Everyone**: `/Account/Login`, and `/` which redirects to the right dashboard for the
-  logged-in role.
-- **Admin**: dashboard numbers (`/Admin/Dashboard`), users list and create user
-  (`/Admin/Users`), courses list and create course (`/Admin/Courses`).
-- **Instructor**: my courses (`/Instructor/Courses`), course students, attendance
-  sessions with the live rotating QR page (Attendance &rarr; Start session &rarr; Show QR),
-  materials upload and list, quizzes list and the AI "Generate quiz" button.
-- **Student**: browse courses and enroll (`/Student/Catalog`), my courses
-  (`/Student/MyCourses`), materials list and download, attendance check-in
-  (`/Student/CheckIn`), my attendance (`/Student/MyAttendance`), and the AI assistant
-  (`/Student/Assistant`).
-
-### How the QR demo works
-
-1. Log in as an instructor (sara), open a course card, click **Attendance**, then
-   **Start session & show QR**.
-2. The page shows a QR code and its text token. Both change every 5 seconds, and the
-   page also shows how many students have checked in so far.
-3. In another browser (or a private window), log in as a student (mona), open
-   **Attendance Check-in**, enter the session number and the current code.
-4. The check-in appears on the QR page within a second.
-
-The web pages use cookie login. The API keeps using JWT exactly as before, so the
-mobile/Flutter app and Swagger do not change.
+- Replace `Jwt:Key` with your own long random value (32+ characters).
+- Change every demo password and remove the seeded accounts.
+- Restrict CORS in `Program.cs` — it is deliberately open now so a Flutter client can talk to the API during development.
+- Keep `appsettings.json` out of version control, and rotate the Gemini key if it is ever exposed.

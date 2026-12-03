@@ -8,3 +8,4 @@ appsettings.json
 .idea/
 *.user
 *.bak
+.bak
