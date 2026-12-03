@@ -1,0 +1,35 @@
+@model List<MyCourseRowVm>
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">My Courses</h3>
+    <a class="btn btn-outline-primary" href="@Url.Action("Catalog", "Student")"><i class="bi bi-compass me-1"></i>Browse courses</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">You are not enrolled in any course yet. Open Browse Courses to join one.</div>
+}
+
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <span class="badge bg-dark mb-2">@c.Code</span>
+                    <h5 class="card-title">@c.Title</h5>
+                    <p class="card-text small text-muted">@c.InstructorName</p>
+                    <p class="card-text small">
+                        Attendance: <strong>@c.Attended / @c.SessionsHeld</strong> sessions (@c.RatePercent%)
+                    </p>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Materials", "Student", new { courseId = c.Id })">Materials</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

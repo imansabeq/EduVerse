@@ -1,0 +1,62 @@
+@model AdminDashboardVm
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="page-hero">
+    <h3>Admin Dashboard</h3>
+    <p>A quick look at how EduVerse is doing right now.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-icon i-indigo"><i class="bi bi-people-fill"></i></div>
+            <div class="text-muted small fw-semibold">Users</div>
+            <div class="stat-number">@Model.TotalUsers</div>
+            <div class="text-muted small mt-1">@Model.Instructors instructors, @Model.Students students</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-icon i-cyan"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <div class="text-muted small fw-semibold">Courses</div>
+            <div class="stat-number">@Model.TotalCourses</div>
+            <div class="text-muted small mt-1">@Model.TotalEnrollments enrollments</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-icon i-green"><i class="bi bi-calendar2-check-fill"></i></div>
+            <div class="text-muted small fw-semibold">Attendance</div>
+            <div class="stat-number">@Model.AttendanceRatePercent%</div>
+            <div class="text-muted small mt-1">@Model.CheckIns check-ins in @Model.AttendanceSessions sessions</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-icon i-amber"><i class="bi bi-folder-fill"></i></div>
+            <div class="text-muted small fw-semibold">Content</div>
+            <div class="stat-number">@Model.TotalMaterials</div>
+            <div class="text-muted small mt-1">materials, @Model.TotalQuizzes quizzes</div>
+        </div></div>
+    </div>
+</div>
+
+<h5 class="mt-4 mb-3">Quick actions</h5>
+<div class="row g-3">
+    <div class="col-md-6">
+        <a class="action-tile" href="@Url.Action("Users", "Admin")">
+            <div class="stat-icon i-indigo"><i class="bi bi-people-fill"></i></div>
+            <div><strong>Manage users</strong><small>Add admins, instructors and students</small></div>
+            <i class="bi bi-arrow-right-short go"></i>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="action-tile" href="@Url.Action("Courses", "Admin")">
+            <div class="stat-icon i-cyan"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <div><strong>Manage courses</strong><small>Create courses and assign instructors</small></div>
+            <i class="bi bi-arrow-right-short go"></i>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,3 @@
+Programming basics
+
+A variable stores a value, for example age = 20. A loop repeats work: a for loop runs a fixed number of times, a while loop runs until a condition becomes false. A function groups steps under a name so they can be reused; it can take parameters and return a result. An array (or list) stores many values in order, and each item is reached by its index starting at 0. Debugging means finding and fixing mistakes: read the error message, reproduce the problem, and test one change at a time.

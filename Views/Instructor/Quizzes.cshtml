@@ -1,0 +1,59 @@
+@model QuizzesPageVm
+@{
+    ViewData["Title"] = "Quizzes";
+}
+
+<h3 class="mb-1">Quizzes</h3>
+<p class="text-muted">@Model.CourseTitle</p>
+
+<div class="card mb-4" style="max-width: 640px;">
+    <div class="card-body">
+        <h5 class="card-title">Generate a quiz with AI</h5>
+        <p class="card-text text-muted small">
+            Sends the course materials to Gemini and saves the result as a quiz. Needs a Gemini API key
+            and at least one uploaded material.
+        </p>
+        <form method="post" asp-controller="Instructor" asp-action="GenerateQuiz" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="courseId" value="@Model.CourseId" />
+            <div class="col-auto">
+                <label class="form-label mb-1">Material</label>
+                <select class="form-select" name="materialId" asp-items="Model.Materials">
+                    <option value="">Whole course (latest materials)</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label mb-1">Questions</label>
+                <input class="form-control" type="number" name="numQuestions" value="5" min="1" max="20" style="width: 6rem;" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-stars me-1"></i>Generate quiz</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="max-width: 720px;">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>#</th><th>Title</th><th>Questions</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Quizzes.Count == 0)
+            {
+                <tr><td colspan="4" class="text-muted">No quizzes yet.</td></tr>
+            }
+            @foreach (var q in Model.Quizzes)
+            {
+                <tr>
+                    <td>@q.Id</td>
+                    <td><a href="@Url.Action("Open", "Quiz", new { id = q.Id })">@q.Title</a></td>
+                    <td>@q.QuestionCount</td>
+                    <td>@q.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a class="btn btn-outline-secondary mt-3" href="@Url.Action("Courses", "Instructor")"><i class="bi bi-arrow-left me-1"></i>Back to my courses</a>

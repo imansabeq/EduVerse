@@ -1,0 +1,92 @@
+@model SessionQrVm
+@{
+    ViewData["Title"] = "Attendance QR";
+}
+
+<h3 class="mb-1">Live Attendance QR</h3>
+<p class="text-muted">@Model.CourseTitle &middot; Session #@Model.SessionId &middot; ends @Model.ExpiresAt.ToLocalTime().ToString("HH:mm")</p>
+
+<div class="row g-4 align-items-start">
+    <div class="col-md-auto text-center">
+        <div class="qr-wrap">
+            <div id="qrcode" class="d-flex justify-content-center"></div>
+            <div class="qr-token mt-3" id="token">&mdash;</div>
+        </div>
+        <p class="text-muted mt-3 mb-0">
+            The code changes every 5 seconds. Students open<br />
+            <strong>Attendance Check-in</strong>, enter session <strong>#@Model.SessionId</strong> and this code.
+        </p>
+    </div>
+    <div class="col-md">
+        <div class="card stat-card mb-3" style="max-width: 360px;">
+            <div class="card-body text-center">
+                <div class="text-muted small">Next code in</div>
+                <div class="qr-countdown" id="count">&mdash;</div>
+                <div class="progress qr-countdown-bar mt-2">
+                    <div class="progress-bar" id="countbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card stat-card" style="max-width: 360px;">
+            <div class="card-body text-center">
+                <div class="text-muted small">Checked in</div>
+                <div class="stat-number" id="present">&mdash;</div>
+                <div class="text-muted small" id="status">waiting for first update&hellip;</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+    var pollUrl = '@Url.Action("SessionToken", "Instructor", new { id = Model.SessionId })';
+    var qrEl = document.getElementById('qrcode');
+    var tokenEl = document.getElementById('token');
+    var countEl = document.getElementById('count');
+    var barEl = document.getElementById('countbar');
+    var presentEl = document.getElementById('present');
+    var statusEl = document.getElementById('status');
+    var currentToken = null;
+    var windowSeconds = 5;
+
+    var qr = new QRCode(qrEl, { text: 'EduVerse', width: 260, height: 260 });
+
+    function poll() {
+        fetch(pollUrl, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(function (d) {
+                if (!d.sessionActive) {
+                    statusEl.textContent = 'This session has ended.';
+                    tokenEl.textContent = '--';
+                    countEl.textContent = '--';
+                    barEl.style.width = '0%';
+                    return;
+                }
+                windowSeconds = d.windowSeconds || 5;
+                if (d.token !== currentToken) {
+                    currentToken = d.token;
+                    qr.makeCode(d.sessionId + ':' + d.token);
+                    tokenEl.textContent = d.token;
+                }
+                var secs = Math.max(0, d.secondsRemaining);
+                countEl.textContent = Math.ceil(secs);
+                barEl.style.width = (100 * secs / windowSeconds) + '%';
+                presentEl.textContent = d.present + ' / ' + d.enrolled;
+                statusEl.textContent = 'Live. Updated ' + new Date().toLocaleTimeString();
+                setTimeout(poll, 1000);
+            })
+            .catch(function (e) {
+                statusEl.textContent = 'Connection problem, retrying... (' + e.message + ')';
+                setTimeout(poll, 3000);
+            });
+    }
+
+    poll();
+})();
+</script>
+}

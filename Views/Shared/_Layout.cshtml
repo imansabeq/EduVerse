@@ -1,0 +1,113 @@
+@{
+    var signedIn = User.Identity != null && User.Identity.IsAuthenticated;
+    var role = signedIn ? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "" : "";
+    var displayName = User.Identity?.Name ?? "";
+    var parts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length == 0 ? "U" : (parts.Length == 1 ? parts[0].Substring(0, 1).ToUpperInvariant() : (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpperInvariant());
+    string Nav(params string[] actions)
+    {
+        var current = (ViewContext.RouteData.Values["action"] as string) ?? "";
+        foreach (var a in actions)
+        {
+            if (string.Equals(current, a, StringComparison.OrdinalIgnoreCase)) return "nav-item-x active";
+        }
+        return "nav-item-x";
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>@ViewData["Title"] - EduVerse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (signedIn)
+    {
+        <div class="app">
+            <aside class="sidebar" id="sidebar">
+                <a class="brand" href="~/">
+                    <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+                    EduVerse
+                </a>
+
+                @if (role == "Admin")
+                {
+                    <div class="nav-label">Administration</div>
+                    <a class="@Nav("Dashboard")" href="@Url.Action("Dashboard", "Admin")"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+                    <a class="@Nav("Users", "CreateUser")" href="@Url.Action("Users", "Admin")"><i class="bi bi-people-fill"></i>Users</a>
+                    <a class="@Nav("Courses", "CreateCourse")" href="@Url.Action("Courses", "Admin")"><i class="bi bi-journal-bookmark-fill"></i>Courses</a>
+                }
+                else if (role == "Instructor")
+                {
+                    <div class="nav-label">Teaching</div>
+                    <a class="@Nav("Courses", "Students", "Sessions", "SessionQr", "Materials", "Quizzes")" href="@Url.Action("Courses", "Instructor")"><i class="bi bi-journal-bookmark-fill"></i>My Courses</a>
+                }
+                else if (role == "Student")
+                {
+                    <div class="nav-label">Learning</div>
+                    <a class="@Nav("MyCourses", "Materials")" href="@Url.Action("MyCourses", "Student")"><i class="bi bi-book-half"></i>My Courses</a>
+                    <a class="@Nav("Catalog")" href="@Url.Action("Catalog", "Student")"><i class="bi bi-compass-fill"></i>Browse Courses</a>
+                    <div class="nav-label">Attendance</div>
+                    <a class="@Nav("CheckIn")" href="@Url.Action("CheckIn", "Student")"><i class="bi bi-qr-code-scan"></i>Check-in</a>
+                    <a class="@Nav("MyAttendance")" href="@Url.Action("MyAttendance", "Student")"><i class="bi bi-calendar2-check-fill"></i>My Attendance</a>
+                    <div class="nav-label">Smart tools</div>
+                    <a class="@Nav("Assistant")" href="@Url.Action("Assistant", "Student")"><i class="bi bi-stars"></i>AI Assistant</a>
+                }
+
+                <div class="sidebar-user">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="avatar">@initials</div>
+                        <div style="min-width:0">
+                            <div class="name">@displayName</div>
+                            <div class="role">@role</div>
+                        </div>
+                    </div>
+                    <a class="btn-logout" href="@Url.Action("Index", "Profile")" style="display:block;text-decoration:none;margin-bottom:6px;"><i class="bi bi-person-gear me-1"></i> Profile</a>
+                    <form method="post" asp-controller="Account" asp-action="Logout" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-logout"><i class="bi bi-box-arrow-right me-1"></i> Log out</button>
+                    </form>
+                </div>
+            </aside>
+            <div class="sidebar-backdrop" id="backdrop"></div>
+
+            <div class="app-main">
+                <header class="topbar">
+                    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="bi bi-list"></i></button>
+                    <div class="crumb">EduVerse &nbsp;/&nbsp; <strong>@ViewData["Title"]</strong></div>
+                    <span class="role-pill">@role</span>
+                </header>
+                <main class="content">
+                    <partial name="_Alert" />
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <partial name="_Alert" />
+        @RenderBody()
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var s = document.getElementById('sidebar'), b = document.getElementById('backdrop'), m = document.getElementById('menuBtn');
+            if (!s || !m) return;
+            function toggle(open) { s.classList.toggle('open', open); b.classList.toggle('show', open); }
+            m.addEventListener('click', function () { toggle(!s.classList.contains('open')); });
+            b.addEventListener('click', function () { toggle(false); });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

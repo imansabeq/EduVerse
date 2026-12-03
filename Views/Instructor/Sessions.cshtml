@@ -1,0 +1,76 @@
+@model SessionsPageVm
+@{
+    ViewData["Title"] = "Attendance Sessions";
+}
+
+<h3 class="mb-1">Attendance Sessions</h3>
+<p class="text-muted">@Model.CourseTitle</p>
+
+<div class="card mb-4" style="max-width: 540px;">
+    <div class="card-body">
+        <h5 class="card-title">Start a new session</h5>
+        <form method="post" asp-controller="Instructor" asp-action="CreateSession" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="courseId" value="@Model.CourseId" />
+            <div class="col-auto">
+                <label class="form-label mb-1">Duration (minutes)</label>
+                <input class="form-control" type="number" name="durationMinutes" value="90" min="1" max="600" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Start session &amp; show QR</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>Session</th><th>Started</th><th>Expires</th><th>Status</th><th>Present</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Sessions.Count == 0)
+            {
+                <tr><td colspan="6" class="text-muted">No sessions yet.</td></tr>
+            }
+            @foreach (var s in Model.Sessions)
+            {
+                <tr>
+                    <td>#@s.Id</td>
+                    <td>@s.StartsAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@s.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @if (s.IsActive)
+                        {
+                            <span class="badge bg-success"><i class="bi bi-broadcast me-1"></i>Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Ended</span>
+                        }
+                    </td>
+                    <td>@s.Present / @s.Enrolled</td>
+                    <td class="text-end">
+                        @if (s.IsActive)
+                        {
+                            <a class="btn btn-sm btn-primary" href="@Url.Action("SessionQr", "Instructor", new { id = s.Id })">Show QR</a>
+                            <form method="post" asp-controller="Instructor" asp-action="CloseSession" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Close</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("SessionQr", "Instructor", new { id = s.Id })">View</a>
+                        }
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Attendance", "Session", new { id = s.Id })">Attendance</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a class="btn btn-outline-secondary mt-3" href="@Url.Action("Courses", "Instructor")"><i class="bi bi-arrow-left me-1"></i>Back to my courses</a>

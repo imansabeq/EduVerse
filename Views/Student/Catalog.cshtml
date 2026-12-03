@@ -1,0 +1,36 @@
+@model List<CourseRowVm>
+@{
+    ViewData["Title"] = "Browse Courses";
+}
+
+<h3 class="mb-4">Browse Courses</h3>
+
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <span class="badge bg-dark mb-2">@c.Code</span>
+                    <h5 class="card-title">@c.Title</h5>
+                    <p class="card-text text-muted small">@c.Description</p>
+                    <p class="card-text small text-muted">@c.InstructorName &middot; @c.StudentCount students</p>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    @if (c.Enrolled)
+                    {
+                        <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Enrolled</span>
+                    }
+                    else
+                    {
+                        <form method="post" asp-controller="Student" asp-action="Enroll" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Enroll</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

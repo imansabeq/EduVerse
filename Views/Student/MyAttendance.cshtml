@@ -1,0 +1,28 @@
+@model List<MyAttendanceRowVm>
+@{
+    ViewData["Title"] = "My Attendance";
+}
+
+<h3 class="mb-4">My Attendance</h3>
+
+<div class="card" style="max-width: 720px;">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>Session</th><th>Course</th><th>Checked in at</th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="3" class="text-muted">No attendance records yet.</td></tr>
+            }
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>#@r.SessionId</td>
+                    <td>@r.CourseTitle</td>
+                    <td>@r.MarkedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

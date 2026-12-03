@@ -1,0 +1,41 @@
+@model List<CourseRowVm>
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Courses</h3>
+    <a class="btn btn-primary" href="@Url.Action("CreateCourse", "Admin")"><i class="bi bi-plus-lg me-1"></i>Create course</a>
+</div>
+
+<form method="get" asp-controller="Admin" asp-action="Courses" class="mb-3 d-flex gap-2" style="max-width: 420px;">
+    <input class="form-control" type="search" name="search" value="@ViewBag.Search" placeholder="Search title or code" />
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+</form>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>#</th><th>Code</th><th>Title</th><th>Instructor</th><th>Students</th><th>Materials</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td><span class="badge bg-dark">@c.Code</span></td>
+                    <td>@c.Title</td>
+                    <td>@c.InstructorName</td>
+                    <td>@c.StudentCount</td>
+                    <td>@c.MaterialCount</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "AdminEdit", new { id = c.Id })">Edit</a>
+                        <form method="post" asp-controller="AdminEdit" asp-action="DeleteCourse" asp-route-id="@c.Id" class="d-inline" onsubmit="return confirm('Delete this course?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

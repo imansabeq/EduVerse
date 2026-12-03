@@ -1,0 +1,47 @@
+@model AdminUserEditVm
+@{
+    ViewData["Title"] = "Edit user";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Edit user #@Model.Id</h3>
+        <p class="text-muted mb-0">@Model.Email</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Users", "Admin")">Back to users</a>
+</div>
+
+<div class="card mb-3" style="max-width: 640px;">
+    <div class="card-body">
+        <form method="post" asp-controller="AdminEdit" asp-action="User" asp-route-id="@Model.Id">
+            <div class="mb-2">
+                <label class="form-label">Full name</label>
+                <input class="form-control" type="text" name="FullName" value="@Model.FullName" required maxlength="120" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input class="form-control" type="email" name="Email" value="@Model.Email" required />
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Role</label>
+                <select class="form-select" name="Role" asp-items="Model.Roles" asp-for="Role"></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">New password</label>
+                <input class="form-control" type="text" name="NewPassword" placeholder="Leave empty to keep the current password" />
+                <div class="form-text">At least 6 characters. Use this to reset a forgotten password.</div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <div class="card-body">
+        <h6 class="mb-2">Delete this user</h6>
+        <p class="text-muted small mb-3">Only possible when the user has no courses, enrollments, attendance or quiz records.</p>
+        <form method="post" asp-controller="AdminEdit" asp-action="DeleteUser" asp-route-id="@Model.Id" onsubmit="return confirm('Delete this user?');">
+            <button type="submit" class="btn btn-outline-danger">Delete user</button>
+        </form>
+    </div>
+</div>

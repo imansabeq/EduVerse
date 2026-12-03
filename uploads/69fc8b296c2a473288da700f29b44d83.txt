@@ -1,0 +1,3 @@
+Networking layers
+
+The TCP/IP model has four layers: link, internet, transport and application. IP addresses identify machines and routers forward packets between networks. TCP gives reliable, ordered delivery using acknowledgements and retransmission; UDP is faster but does not guarantee delivery. HTTP is an application-layer protocol used by web browsers; DNS translates names such as example.com into IP addresses.

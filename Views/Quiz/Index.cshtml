@@ -1,0 +1,42 @@
+@model QuizIndexVm
+@{
+    ViewData["Title"] = "Quizzes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Quizzes</h3>
+        <p class="text-muted mb-0">@Model.CourseTitle</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Model.BackUrl"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card" style="max-width: 780px;">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>#</th><th>Title</th><th>Questions</th><th>Created</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Quizzes.Count == 0)
+            {
+                <tr><td colspan="5" class="text-muted">No quizzes yet.</td></tr>
+            }
+            @foreach (var q in Model.Quizzes)
+            {
+                <tr>
+                    <td>@q.Id</td>
+                    <td>@q.Title</td>
+                    <td>@q.QuestionCount</td>
+                    <td>@q.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td class="text-end">
+                        @if (q.Score.HasValue)
+                        {
+                            <span class="badge bg-success me-2">@q.Score / @q.Total</span>
+                        }
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Open", "Quiz", new { id = q.Id })">Open</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

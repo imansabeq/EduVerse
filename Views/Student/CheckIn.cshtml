@@ -1,0 +1,62 @@
+@model CheckInVm
+@{
+    ViewData["Title"] = "Attendance Check-in";
+}
+
+<h3 class="mb-4">Attendance Check-in</h3>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-muted small">
+                    Your instructor's screen shows a QR code that changes every 5 seconds.
+                    Enter the session number and the code you see right now.
+                </p>
+                <form method="post" asp-controller="Student" asp-action="CheckIn">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="SessionId">Session number</label>
+                        <input class="form-control" asp-for="SessionId" type="number" min="1" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Token">Code from the screen</label>
+                        <input class="form-control" asp-for="Token" required autocomplete="off" />
+                        <div class="form-text">The 12-letter code under the QR. It expires in seconds, so be quick.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Check in</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Open sessions in your courses</h5>
+                @if (Model.ActiveSessions.Count == 0)
+                {
+                    <p class="text-muted mb-0">No open attendance sessions right now.</p>
+                }
+                else
+                {
+                    <table class="table mb-0">
+                        <thead><tr><th>Session</th><th>Course</th><th>Open until</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.ActiveSessions)
+                            {
+                                <tr>
+                                    <td>#@s.Id</td>
+                                    <td>@s.CourseTitle</td>
+                                    <td>@s.ExpiresAt.ToLocalTime().ToString("HH:mm")</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("CheckIn", "Student", new { sessionId = s.Id })">Use</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

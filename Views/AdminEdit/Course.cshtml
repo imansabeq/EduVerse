@@ -1,0 +1,46 @@
+@model AdminCourseEditVm
+@{
+    ViewData["Title"] = "Edit course";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Edit course #@Model.Id</h3>
+        <p class="text-muted mb-0">@Model.Enrolled students &middot; @Model.Materials materials</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Courses", "Admin")">Back to courses</a>
+</div>
+
+<div class="card mb-3" style="max-width: 640px;">
+    <div class="card-body">
+        <form method="post" asp-controller="AdminEdit" asp-action="Course" asp-route-id="@Model.Id">
+            <div class="mb-2">
+                <label class="form-label">Title</label>
+                <input class="form-control" type="text" name="Title" value="@Model.Title" required maxlength="200" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Code</label>
+                <input class="form-control" type="text" name="Code" value="@Model.Code" required maxlength="20" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" name="Description" rows="3">@Model.Description</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Instructor</label>
+                <select class="form-select" name="InstructorId" asp-items="Model.Instructors" asp-for="InstructorId"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <div class="card-body">
+        <h6 class="mb-2">Delete this course</h6>
+        <p class="text-muted small mb-3">Only possible while the course has no students, materials, sessions or quizzes.</p>
+        <form method="post" asp-controller="AdminEdit" asp-action="DeleteCourse" asp-route-id="@Model.Id" onsubmit="return confirm('Delete this course?');">
+            <button type="submit" class="btn btn-outline-danger">Delete course</button>
+        </form>
+    </div>
+</div>

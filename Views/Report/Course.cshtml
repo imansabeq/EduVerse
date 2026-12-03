@@ -1,0 +1,47 @@
+@model CourseReportVm
+@{
+    ViewData["Title"] = "Course report";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">@Model.CourseTitle</h3>
+        <p class="text-muted mb-0">@Model.CourseCode &middot; @Model.Sessions sessions &middot; @Model.Quizzes quizzes &middot; @Model.Rows.Count students</p>
+    </div>
+    <div>
+        <a class="btn btn-outline-primary" href="@Url.Action("CourseCsv", "Report", new { id = Model.CourseId })"><i class="bi bi-download me-1"></i>Export CSV</a>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Courses", "Instructor")">Back</a>
+    </div>
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>#</th><th>Student</th><th>Email</th>
+                <th>Attendance</th><th>Attendance %</th>
+                <th>Quizzes</th><th>Quiz average %</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Count == 0)
+            {
+                <tr><td colspan="7" class="text-muted">No students are enrolled in this course.</td></tr>
+            }
+            @{ var n = 0; }
+            @foreach (var r in Model.Rows)
+            {
+                n++;
+                <tr>
+                    <td>@n</td>
+                    <td>@r.FullName</td>
+                    <td>@r.Email</td>
+                    <td>@r.Attended / @r.Sessions</td>
+                    <td>@r.AttendancePercent%</td>
+                    <td>@r.QuizzesTaken / @r.QuizzesAvailable</td>
+                    <td>@r.QuizAveragePercent%</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

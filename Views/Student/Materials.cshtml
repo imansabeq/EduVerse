@@ -1,0 +1,35 @@
+@model MaterialsPageVm
+@{
+    ViewData["Title"] = "Materials";
+}
+
+<h3 class="mb-1">Materials</h3>
+<p class="text-muted">@Model.CourseTitle</p>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>Title</th><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Materials.Count == 0)
+            {
+                <tr><td colspan="5" class="text-muted">No materials yet.</td></tr>
+            }
+            @foreach (var m in Model.Materials)
+            {
+                <tr>
+                    <td>@m.Title</td>
+                    <td>@m.FileName</td>
+                    <td>@m.SizeText</td>
+                    <td>@m.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-primary" href="@Url.Action("DownloadMaterial", "Student", new { id = m.Id })"><i class="bi bi-download me-1"></i>Download</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a class="btn btn-outline-secondary mt-3" href="@Url.Action("MyCourses", "Student")"><i class="bi bi-arrow-left me-1"></i>Back to my courses</a>

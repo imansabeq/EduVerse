@@ -1,0 +1,33 @@
+@model ProfileVm
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<h3 class="mb-1">My profile</h3>
+<p class="text-muted">@Model.Role</p>
+
+<div class="card" style="max-width: 560px;">
+    <div class="card-body">
+        <form method="post" asp-controller="Profile" asp-action="Index">
+            <div class="mb-2">
+                <label class="form-label">Full name</label>
+                <input class="form-control" type="text" name="FullName" value="@Model.FullName" required maxlength="120" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input class="form-control" type="email" name="Email" value="@Model.Email" required />
+            </div>
+            <hr />
+            <p class="text-muted small mb-2">To change your password, fill both fields. Otherwise leave them empty.</p>
+            <div class="mb-2">
+                <label class="form-label">Current password</label>
+                <input class="form-control" type="password" name="CurrentPassword" autocomplete="current-password" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">New password</label>
+                <input class="form-control" type="password" name="NewPassword" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </div>
+</div>

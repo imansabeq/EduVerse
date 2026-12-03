@@ -1,0 +1,37 @@
+@model CreateUserVm
+@{
+    ViewData["Title"] = "Create user";
+}
+
+<h3 class="mb-4">Create user</h3>
+
+<div class="card" style="max-width: 540px;">
+    <div class="card-body">
+        <form method="post" asp-controller="Admin" asp-action="CreateUser">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label" asp-for="FullName">Full name</label>
+                <input class="form-control" asp-for="FullName" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Email">Email</label>
+                <input class="form-control" asp-for="Email" type="email" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Password">Password</label>
+                <input class="form-control" asp-for="Password" type="text" required minlength="6" />
+                <div class="form-text">At least 6 characters. The user can log in with it right away.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Role">Role</label>
+                <select class="form-select" asp-for="Role">
+                    <option value="Student">Student</option>
+                    <option value="Instructor">Instructor</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Users", "Admin")">Cancel</a>
+        </form>
+    </div>
+</div>

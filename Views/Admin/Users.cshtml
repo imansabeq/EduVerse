@@ -1,0 +1,48 @@
+@model UsersPageVm
+@{
+    ViewData["Title"] = "Users";
+    string FilterClass(string? f)
+    {
+        return string.Equals(Model.RoleFilter ?? "", f ?? "", StringComparison.OrdinalIgnoreCase) ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-secondary";
+    }
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Users</h3>
+    <a class="btn btn-primary" href="@Url.Action("CreateUser", "Admin")"><i class="bi bi-plus-lg me-1"></i>Create user</a>
+</div>
+
+<form method="get" asp-controller="Admin" asp-action="Users" class="mb-3 d-flex gap-2" style="max-width: 420px;">
+    <input type="hidden" name="role" value="@Model.RoleFilter" />
+    <input class="form-control" type="search" name="search" value="@ViewBag.Search" placeholder="Search name or email" />
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+</form>
+
+<div class="mb-3">
+    <a class="@FilterClass(null)" href="@Url.Action("Users", "Admin")">All</a>
+    <a class="@FilterClass("Admin")" href="@Url.Action("Users", "Admin", new { role = "Admin" })">Admins</a>
+    <a class="@FilterClass("Instructor")" href="@Url.Action("Users", "Admin", new { role = "Instructor" })">Instructors</a>
+    <a class="@FilterClass("Student")" href="@Url.Action("Users", "Admin", new { role = "Student" })">Students</a>
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr>
+                    <td>@u.Id</td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td><span class="badge bg-secondary">@u.Role</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("EditUser", "AdminEdit", new { id = u.Id })">Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

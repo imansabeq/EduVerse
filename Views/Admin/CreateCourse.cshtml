@@ -1,0 +1,35 @@
+@model CreateCourseVm
+@{
+    ViewData["Title"] = "Create course";
+}
+
+<h3 class="mb-4">Create course</h3>
+
+<div class="card" style="max-width: 540px;">
+    <div class="card-body">
+        <form method="post" asp-controller="Admin" asp-action="CreateCourse">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label" asp-for="Title">Title</label>
+                <input class="form-control" asp-for="Title" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Code">Code</label>
+                <input class="form-control" asp-for="Code" required />
+                <div class="form-text">Short unique code, for example CS401.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Description">Description</label>
+                <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="InstructorId">Instructor</label>
+                <select class="form-select" asp-for="InstructorId" asp-items="Model.Instructors">
+                    <option value="">-- choose an instructor --</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Courses", "Admin")">Cancel</a>
+        </form>
+    </div>
+</div>
