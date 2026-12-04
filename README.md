@@ -18,6 +18,7 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 ---
 
 ## 📌 Table of Contents
+- [Demo](#-demo)
 - [Why This Project](#-why-this-project)
 - [Feature Matrix](#-feature-matrix)
 - [System Architecture](#-system-architecture)
@@ -34,6 +35,14 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 - [Roadmap](#-roadmap)
 - [Team](#-team)
 - [Author](#-author)
+
+---
+
+## 🎬 Demo
+
+![EduVerse demo](docs/eduverse-demo.gif)
+
+A 20-second tour: the admin dashboard, the rotating attendance QR counting down, a submitted quiz, and the AI assistant answering from the course material.
 
 ---
 
