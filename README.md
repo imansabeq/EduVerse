@@ -42,6 +42,10 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 
 ![EduVerse demo](docs/eduverse-demo.gif)
 
+![EduVerse mobile app](docs/eduverse-mobile.gif)
+
+▶️ [Watch the full 2-minute demo](docs/eduverse-demo-full.mp4)
+
 A 20-second tour: the admin dashboard, the rotating attendance QR counting down, a submitted quiz, and the AI assistant answering from the course material.
 
 ---
