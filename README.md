@@ -1,6 +1,6 @@
 # 🎓 EduVerse: Full-Stack Learning Management System with Rotating-QR Attendance & AI Study Tools
 
-**JSON Web API (ASP.NET Core 8) · Server-Rendered Web UI (Razor + Bootstrap 5) · EF Core · SQLite / SQL Server · JWT + Cookie Authentication · Google Gemini AI**
+**JSON Web API (ASP.NET Core 8) · Server-Rendered Web UI (Razor + Bootstrap 5) · Flutter Mobile Client · EF Core · SQLite / SQL Server · JWT + Cookie Authentication · Google Gemini AI**
 
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core%208-239120?style=flat&logo=csharp&logoColor=white)
@@ -8,6 +8,7 @@
 ![Database](https://img.shields.io/badge/Database-SQLite%20%7C%20SQL%20Server-003B57?style=flat&logo=sqlite&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Razor%20%2B%20Bootstrap%205-7952B3?style=flat&logo=bootstrap&logoColor=white)
 ![Auth](https://img.shields.io/badge/Auth-JWT%20%2B%20Cookie-000000?style=flat&logo=jsonwebtokens&logoColor=white)
+![Flutter](https://img.shields.io/badge/Mobile-Flutter%203-02569B?style=flat&logo=flutter&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-Google%20Gemini-8E75B2?style=flat&logo=googlegemini&logoColor=white)
 
 EduVerse is a university graduation project: a complete learning platform where an **admin** runs the institution, **instructors** run their courses, and **students** attend, read, and get tested. It ships as **one ASP.NET Core application that serves two surfaces at once** — a JWT-secured JSON API for mobile clients and a server-rendered Razor website for the browser — over a single database and a single `dotnet run`.
@@ -28,6 +29,7 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 - [Quick Start](#-quick-start)
 - [Demo Accounts](#-demo-accounts)
 - [Web UI by Role](#-web-ui-by-role)
+- [Mobile App (Flutter)](#-mobile-app-flutter)
 - [API Endpoints](#-api-endpoints)
 - [Roadmap](#-roadmap)
 - [Team](#-team)
@@ -196,6 +198,7 @@ ViewModels/            Shapes passed to Razor views
 Views/                 Razor pages, grouped by area
 wwwroot/               Static assets (site CSS)
 Properties/            Launch settings (port 5080)
+mobile/                Flutter client for Android, Linux desktop and web
 EduVerse.http          Ready-made request for every flow (VS Code REST Client)
 ```
 
@@ -302,6 +305,70 @@ Seeded data: three courses (CS101 and CS230 taught by Dr. Sara, CS310 by Dr. Oma
 
 ---
 
+## 📱 Mobile App (Flutter)
+
+`mobile/` is a complete Flutter client for the same API: one app for all three roles, sharing the JWT authentication, the rotating-QR attendance and the Gemini features.
+
+```bash
+# terminal 1 - the backend must be running
+dotnet run
+
+# terminal 2 - the app
+cd mobile
+flutter run -d linux        # desktop window, the easiest target on Linux
+flutter run -d chrome       # browser
+flutter run                 # Android emulator or a USB-connected phone
+```
+
+### Backend address
+
+There is one place for it, `mobile/lib/config.dart`, but you never have to edit it: tap the gear icon on the login screen and save. It is remembered.
+
+| Where the app runs | Address |
+|---|---|
+| Android emulator | `http://10.0.2.2:5080` (default) |
+| Linux desktop / Chrome | `http://localhost:5080` |
+| Real phone on the same Wi-Fi | `http://<your-LAN-IP>:5080` |
+
+For a real phone the backend has to listen on the network, not just localhost:
+
+```bash
+dotnet run --urls http://0.0.0.0:5080
+```
+
+`hostname -I` prints your machine's IP.
+
+### What is in it
+
+Login, role dashboards and profile; for the **admin** users and courses with search, create, edit, delete and password reset; for the **instructor** students, attendance with the live rotating QR, materials upload, quizzes and results, and the course report; for the **student** the catalog, enrollment, materials, check-in, attendance history, quizzes and the AI assistant.
+
+### Differences from the web app
+
+- **CSV export is web-only.** The same data is shown as cards on mobile.
+- **Camera QR scanning works on Android only.** Flutter's camera plugin has no Linux desktop support, so on desktop the button is hidden and you type the `sessionId:code` - pasting the whole text into the code box works too.
+- **Hand-made quiz creation does not exist** in the backend at all; quizzes are generated with the AI button.
+- The backend's cookie-only actions (user and course edit/delete, password reset, profile edit, quiz results, course report) are reached through those same web pages by the app, so they work on Android and on Linux but **not in the Chrome build**.
+
+### Tests
+
+```bash
+cd mobile
+flutter analyze
+flutter test
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Cannot reach the server" | Backend not running, or the wrong address. Gear icon on the login screen. |
+| `flutter: command not found` | `export PATH="$HOME/flutter/bin:$PATH"`, or open a new terminal. |
+| Linux toolchain missing | `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev zenity` |
+| "Your session expired" | The JWT ran out (8 hours). Sign in again. |
+| AI says it is turned off | Add `Gemini:ApiKey` to the backend's `appsettings.json` and restart. |
+
+---
+
 ## 🔌 API Endpoints
 
 All routes require `Authorization: Bearer <token>` except register and login. Errors are RFC 7807 problem details: `{ "status": 403, "title": "...", "detail": "..." }`.
@@ -334,7 +401,7 @@ All routes require `Authorization: Bearer <token>` except register and login. Er
 - [x] Quizzes, attempts, scoring and per-quiz results
 - [x] Gemini quiz generation, summarization and grounded assistant
 - [x] Server-rendered web UI covering all three roles, with CSV exports
-- [ ] **Flutter mobile client** (the API is already shaped for it)
+- [x] **Flutter mobile client** for Android, Linux desktop and web
 - [ ] SQL Server deployment for the university demo
 - [ ] Notifications (email / push) for new materials, quizzes and attendance
 - [ ] EF Core migrations to replace `EnsureCreated` for safe schema evolution
