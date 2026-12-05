@@ -7,29 +7,39 @@ class Gap {
   static const double l = 24;
 }
 
-// ---- Brand palette -------------------------------------------------------
-const Color kAccent = Color(0xFF4F46E5); // indigo
-const Color kViolet = Color(0xFF7C3AED);
-const Color kCyan = Color(0xFF0891B2);
-const Color kGreen = Color(0xFF059669);
-const Color kAmber = Color(0xFFD97706);
-const Color kRose = Color(0xFFE11D48);
+// ---- Brand palette (deep petrol teal + gold accent) ----------------------
+const Color kAccent = Color(0xFF0A8CA6); // teal
+const Color kPetrol = Color(0xFF07353E); // dark teal
+const Color kSky = Color(0xFF1FA3BF);
+const Color kSlate = Color(0xFF535F5F);
+const Color kDeep = Color(0xFF07353E);
+const Color kGreen = Color(0xFF0F9B7A);
+const Color kGold = Color(0xFFD4A12E);
+const Color kRose = Color(0xFFB4413B);
 
-const Color kInk = Color(0xFF0F172A);
-const Color kMuted = Color(0xFF64748B);
-const Color kLine = Color(0xFFE8EAF3);
-const Color kBg = Color(0xFFF5F6FB);
+const Color kInk = Color(0xFF08202A);
+const Color kMuted = Color(0xFF4F6A72);
+const Color kLine = Color(0xFFD6E6EA);
+const Color kBg = Color(0xFFEFF7F9);
+
+// Aliases kept so the existing screens (which were written against the old
+// palette names) pick up the new teal values instead of indigo/violet.
+const Color kCyan = kSky;                    // was #0891B2
+const Color kViolet = Color(0xFF3DB8CF);     // light teal, was #7C3AED
+const Color kAmber = kGold;                  // was #D97706
 
 /// Used for hero banners, the login header and the drawer header.
 const LinearGradient kHeroGradient = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF06B6D4)],
+  // CSS-style 140deg: from top-left, mostly downward to bottom-right.
+  begin: Alignment(-0.84, -1),
+  end: Alignment(0.84, 1),
+  colors: [Color(0xFF07353E), Color(0xFF0A8CA6), Color(0xFF3DB8CF)],
+  stops: [0.0, 0.55, 1.0],
 );
 
 /// Soft shadow used on raised surfaces.
 const List<BoxShadow> kSoftShadow = [
-  BoxShadow(color: Color(0x0F0F172A), blurRadius: 16, offset: Offset(0, 4)),
+  BoxShadow(color: Color(0x2B0A8CA6), blurRadius: 20, offset: Offset(0, 6)),
   BoxShadow(color: Color(0x0A0F172A), blurRadius: 2, offset: Offset(0, 1)),
 ];
 
@@ -37,10 +47,10 @@ ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: kAccent, brightness: Brightness.light).copyWith(
     primary: kAccent,
     onPrimary: Colors.white,
-    primaryContainer: const Color(0xFFE0E7FF),
-    onPrimaryContainer: const Color(0xFF3730A3),
-    secondary: kViolet,
-    tertiary: kCyan,
+    primaryContainer: const Color(0xFFCDEFF5),
+    onPrimaryContainer: const Color(0xFF07535F),
+    secondary: kPetrol,
+    tertiary: kSky,
     surface: Colors.white,
     onSurface: kInk,
     onSurfaceVariant: kMuted,
@@ -73,7 +83,7 @@ ThemeData buildTheme() {
       elevation: 0,
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shadowColor: const Color(0x140F172A),
+      shadowColor: const Color(0x330A8CA6),
       margin: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.s / 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kLine)),
     ),
@@ -109,7 +119,7 @@ ThemeData buildTheme() {
         minimumSize: const Size(64, 52),
         padding: const EdgeInsets.symmetric(horizontal: Gap.l),
         foregroundColor: kAccent,
-        side: const BorderSide(color: Color(0xFFC7D2FE)),
+        side: const BorderSide(color: Color(0xFF9FDCE8)),
         shape: RoundedRectangleBorder(borderRadius: radius),
         textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
@@ -130,9 +140,9 @@ ThemeData buildTheme() {
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
       side: BorderSide.none,
-      backgroundColor: const Color(0xFFEEF2FF),
-      selectedColor: const Color(0xFFE0E7FF),
-      labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: Color(0xFF3730A3)),
+      backgroundColor: const Color(0xFFE3F5F8),
+      selectedColor: const Color(0xFFCDEFF5),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: Color(0xFF07535F)),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -158,12 +168,12 @@ ThemeData buildTheme() {
     navigationDrawerTheme: NavigationDrawerThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: const Color(0xFFE0E7FF),
+      indicatorColor: const Color(0xFFCDEFF5),
       indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-          color: s.contains(WidgetState.selected) ? const Color(0xFF3730A3) : kInk,
+          color: s.contains(WidgetState.selected) ? const Color(0xFF07535F) : kInk,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(

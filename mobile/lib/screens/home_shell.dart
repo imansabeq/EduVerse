@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../petrol_backdrop.dart';
+import '../light_grid.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'gradebook_screens.dart';
 import 'admin_screens.dart';
 import 'dashboard_view.dart';
 import 'instructor_screens.dart';
 import 'profile_screen.dart';
 import 'student_screens.dart';
+import 'calendar_screens.dart';
+import 'room_widgets.dart';
 
 class _Dest {
   const _Dest(this.title, this.icon, this.builder);
@@ -41,6 +46,7 @@ class _HomeShellState extends State<HomeShell> {
         return [
           dash,
           _Dest('My courses', Icons.menu_book_outlined, () => const InstructorCoursesScreen()),
+          _Dest('Calendar', Icons.calendar_month_outlined, () => const CourseCalendarScreen()),
           profile,
         ];
       default:
@@ -48,8 +54,10 @@ class _HomeShellState extends State<HomeShell> {
           dash,
           _Dest('Course catalog', Icons.storefront_outlined, () => const CatalogScreen()),
           _Dest('My courses', Icons.menu_book_outlined, () => const MyCoursesScreen()),
+          _Dest('Calendar', Icons.calendar_month_outlined, () => const CourseCalendarScreen()),
           _Dest('Check in', Icons.qr_code_scanner, () => const CheckInScreen()),
-          _Dest('My attendance', Icons.fact_check_outlined, () => const MyAttendanceScreen()),
+          _Dest('My attendance', Icons.fact_check_outlined, () => const MyAttendanceRoomsScreen()),
+          _Dest('My progress', Icons.insights_outlined, () => const ProgressScreen()),
           _Dest('AI assistant', Icons.smart_toy_outlined, () => const AssistantScreen()),
           profile,
         ];
@@ -62,7 +70,27 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _drawer(List<_Dest> dests, {required bool embedded}) {
     final user = api.user!;
-    return NavigationDrawer(
+    final base = Theme.of(context);
+    return Theme(
+      data: base.copyWith(
+        drawerTheme: const DrawerThemeData(backgroundColor: Color(0xFF021C22)),
+        navigationDrawerTheme: NavigationDrawerThemeData(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          indicatorColor: Colors.white.withValues(alpha: 0.14),
+          indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+                fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+                color: s.contains(WidgetState.selected) ? Colors.white : Colors.white.withValues(alpha: 0.82),
+              )),
+          iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
+                color: s.contains(WidgetState.selected) ? const Color(0xFF8FDCEA) : const Color(0xFF6FC4D6),
+              )),
+        ),
+      ),
+      child: PetrolBackdrop(
+        child: NavigationDrawer(
       selectedIndex: _index.clamp(0, dests.length - 1),
       onDestinationSelected: (i) {
         if (!embedded) Navigator.pop(context);
@@ -72,17 +100,22 @@ class _HomeShellState extends State<HomeShell> {
         Container(
           margin: const EdgeInsets.fromLTRB(Gap.m, Gap.m, Gap.m, Gap.s),
           padding: const EdgeInsets.all(Gap.m),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            gradient: kHeroGradient,
             borderRadius: BorderRadius.circular(22),
-            boxShadow: const [BoxShadow(color: Color(0x334F46E5), blurRadius: 18, offset: Offset(0, 8))],
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            boxShadow: const [BoxShadow(color: Color(0x66021C22), blurRadius: 18, offset: Offset(0, 8))],
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: PetrolBackdrop(
+            colors: const [Color(0xFF062A33), Color(0xFF0A4B58)],
+            radius: 18,
+            gridSpacing: 26,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.school, size: 18, color: Colors.white),
+                child: Image.asset('assets/img/eduverse-mark.png', width: 32, height: 32),
               ),
               const SizedBox(width: Gap.s),
               const Text('EduVerse',
@@ -111,6 +144,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ]),
           ]),
+          ),
         ),
         const Divider(indent: Gap.l, endIndent: Gap.l),
         const SizedBox(height: Gap.s),
@@ -131,6 +165,8 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
       ],
+        ),
+      ),
     );
   }
 
@@ -145,7 +181,11 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !wide,
-        title: Text(current.title),
+        title: Row(children: [
+          Image.asset('assets/img/eduverse-mark.png', width: 30, height: 30),
+          const SizedBox(width: Gap.s),
+          Text(current.title),
+        ]),
         actions: [
           Center(
             child: Chip(
@@ -172,13 +212,15 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
       drawer: wide ? null : _drawer(dests, embedded: false),
-      body: wide
-          ? Row(children: [
-              SizedBox(width: 300, child: _drawer(dests, embedded: true)),
-              const VerticalDivider(width: 1),
-              Expanded(child: KeyedSubtree(key: ValueKey(_index), child: current.builder())),
-            ])
-          : KeyedSubtree(key: ValueKey(_index), child: current.builder()),
+      body: LightGridBackdrop(
+        child: wide
+            ? Row(children: [
+                SizedBox(width: 300, child: _drawer(dests, embedded: true)),
+                const VerticalDivider(width: 1),
+                Expanded(child: KeyedSubtree(key: ValueKey(_index), child: current.builder())),
+              ])
+            : KeyedSubtree(key: ValueKey(_index), child: current.builder()),
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../circuit_traces.dart';
+import '../petrol_backdrop.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -73,10 +75,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final scheme = theme.colorScheme;
     return Scaffold(
       backgroundColor: kAccent,
-      body: Container(
-        decoration: const BoxDecoration(gradient: kHeroGradient),
+      body: PetrolBackdrop(
         child: SafeArea(
           child: Stack(children: [
+            const Positioned.fill(child: IgnorePointer(child: CircuitTraces())),
+            const Positioned.fill(child: IgnorePointer(child: CircuitTracesTopLeft())),
             Positioned(
               top: -70,
               right: -50,
@@ -101,16 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 84,
-                      height: 84,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(26),
-                        boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 10))],
-                      ),
-                      child: const Icon(Icons.school, size: 46, color: kAccent),
-                    ),
+                    Image.asset('assets/img/eduverse-mark.png', width: 104, height: 104),
                     const SizedBox(height: Gap.m),
                     Text('EduVerse',
                         style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white)),
@@ -126,9 +120,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 40, offset: Offset(0, 18))],
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Text('Welcome back', style: theme.textTheme.titleLarge),
+                        Text('Welcome back', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
                         const SizedBox(height: 2),
                         Text('Sign in to continue to your account.',
+                            textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(color: kMuted)),
                         const SizedBox(height: Gap.l),
                         TextField(

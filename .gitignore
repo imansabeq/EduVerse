@@ -12,3 +12,4 @@ appsettings.json
 .bak-
 .eduverse-backups/
 uploads/
+*.bak-*

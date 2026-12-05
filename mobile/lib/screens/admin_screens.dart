@@ -83,7 +83,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                     return ListTile(
                       leading: InitialBadge(u.fullName),
                       title: Text(u.fullName),
-                      subtitle: Text('${u.email}\n${u.role}'),
+                      subtitle: Text('${u.email}\n${u.role}${u.number > 0 ? ' · #${u.number}' : ''}'),
                       isThreeLine: true,
                       trailing: const Icon(Icons.edit_outlined),
                       onTap: () => _open(UserFormScreen(user: u)),

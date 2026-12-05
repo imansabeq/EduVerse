@@ -90,7 +90,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           const SizedBox(height: Gap.m),
-          ListTile(leading: const IconBadge(Icons.badge_outlined, size: 40), title: const Text('User ID'), subtitle: Text('${u.id}')),
+          ListTile(
+            leading: const IconBadge(Icons.badge_outlined, size: 40),
+            title: Text(u.role == 'Student'
+                ? 'Student no.'
+                : u.role == 'Instructor'
+                    ? 'Instructor no.'
+                    : 'Admin no.'),
+            subtitle: Text('${u.number > 0 ? u.number : u.id}'),
+          ),
           ListTile(leading: const IconBadge(Icons.email_outlined, tone: kCyan, size: 40), title: const Text('Email'), subtitle: Text(u.email)),
           ListTile(leading: const IconBadge(Icons.dns_outlined, tone: kViolet, size: 40), title: const Text('Server'), subtitle: Text(api.baseUrl)),
           const Divider(),

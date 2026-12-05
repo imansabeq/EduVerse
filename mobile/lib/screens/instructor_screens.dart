@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+
+import '../course_about.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
@@ -8,6 +10,8 @@ import '../models.dart';
 import '../web_bridge.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'feedback_screens.dart';
+import 'gradebook_screens.dart';
 import 'course_tabs.dart';
 
 class InstructorCoursesScreen extends StatefulWidget {
@@ -79,24 +83,30 @@ class InstructorCourseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 8,
       child: Scaffold(
         appBar: AppBar(
           title: Text(course.title),
           bottom: const TabBar(isScrollable: true, tabs: [
+            Tab(text: 'About'),
             Tab(text: 'Students'),
             Tab(text: 'Attendance'),
             Tab(text: 'Materials'),
             Tab(text: 'Quizzes'),
+            Tab(text: 'Grades'),
             Tab(text: 'Report'),
+            Tab(text: 'Feedback'),
           ]),
         ),
         body: TabBarView(children: [
+          CourseAboutTab(course: course),
           StudentsTab(course: course),
           AttendanceTab(course: course),
           MaterialsTab(course: course, canManage: true),
           QuizzesTab(course: course, canManage: true),
+          GradesTab(course: course, isStudent: false),
           ReportTab(course: course),
+          FeedbackTab(course: course, isStudent: false),
         ]),
       ),
     );
@@ -223,45 +233,67 @@ class AttendanceTab extends StatefulWidget {
   State<AttendanceTab> createState() => _AttendanceTabState();
 }
 
+class _StartRequest {
+  final int minutes;
+  final String location;
+  const _StartRequest(this.minutes, this.location);
+}
+
 class _AttendanceTabState extends State<AttendanceTab> {
   late Future<List<SessionInfo>> _f = api.sessions(widget.course.id);
 
   void _reload() => setState(() => _f = api.sessions(widget.course.id));
 
-  Future<void> _start() async {
+    Future<void> _start() async {
     final c = TextEditingController(text: '90');
-    final minutes = await showDialog<int>(
+    final loc = TextEditingController();
+    final req = await showDialog<_StartRequest>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Start attendance session'),
-        content: TextField(
-          key: const Key('durationField'),
-          controller: c,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Duration in minutes (1-600)'),
-        ),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            key: const Key('durationField'),
+            controller: c,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Duration in minutes (1-600)'),
+          ),
+          const SizedBox(height: Gap.m),
+          TextField(
+            key: const Key('locationField'),
+            controller: loc,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              labelText: 'Lecture location (optional)',
+              hintText: 'Room B204, Building 3',
+            ),
+          ),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
             onPressed: () {
               final v = int.tryParse(c.text.trim());
               if (v == null || v < 1 || v > 600) return;
-              Navigator.pop(ctx, v);
+              Navigator.pop(ctx, _StartRequest(v, loc.text.trim()));
             },
             child: const Text('Start'),
           ),
         ],
       ),
     );
-    if (minutes == null || !mounted) return;
+    if (req == null || !mounted) return;
     try {
-      final s = await api.startSession(widget.course.id, minutes);
+      final s = await api.startSession(widget.course.id, req.minutes, req.location);
       if (!mounted) return;
       await Navigator.push(
           context,
           MaterialPageRoute(
               builder: (_) => LiveQrScreen(
-                  sessionId: s.sessionId, courseTitle: widget.course.title, firstToken: s.token)));
+                  sessionId: s.sessionId,
+                  courseTitle: widget.course.title,
+                  firstToken: s.token,
+                  location: req.location)));
       _reload();
     } catch (e) {
       if (mounted) snack(context, errText(e), error: true);
@@ -300,7 +332,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
                       leading: Icon(s.isActive ? Icons.radio_button_checked : Icons.check_circle_outline,
                           color: s.isActive ? Colors.green : null),
                       title: Text('Session #${s.id}${s.isActive ? '  (live)' : ''}'),
-                      subtitle: Text('${fmtDateTime(s.startsAt)}\n${s.presentCount} of ${s.enrolledCount} present'),
+                                            subtitle: Text('${fmtDateTime(s.startsAt)}${s.location.isEmpty ? '' : '  \u00b7  ${s.location}'}\n${s.presentCount} of ${s.enrolledCount} present'),
                       isThreeLine: true,
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
@@ -400,10 +432,11 @@ class _SessionRecordsScreenState extends State<SessionRecordsScreen> {
 /// Live QR screen. It asks the server for the current code every second (the
 /// code itself changes every 5 seconds) and redraws the QR when it changes.
 class LiveQrScreen extends StatefulWidget {
-  const LiveQrScreen({super.key, required this.sessionId, required this.courseTitle, this.firstToken});
+    const LiveQrScreen({super.key, required this.sessionId, required this.courseTitle, this.firstToken, this.location = ''});
   final int sessionId;
   final String courseTitle;
   final String? firstToken;
+  final String location;
   @override
   State<LiveQrScreen> createState() => _LiveQrScreenState();
 }
@@ -514,10 +547,16 @@ class _LiveQrScreenState extends State<LiveQrScreen> {
                     Text(widget.courseTitle, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
                     const SizedBox(height: Gap.s),
                     Wrap(alignment: WrapAlignment.center, spacing: Gap.s, children: [
-                      Chip(
+                                            Chip(
                         avatar: const Icon(Icons.tag, size: 16),
                         label: Text('Session ${widget.sessionId}'),
                       ),
+                      if (widget.location.isNotEmpty)
+                        Chip(
+                          key: const Key('locationChip'),
+                          avatar: const Icon(Icons.place_outlined, size: 16),
+                          label: Text(widget.location),
+                        ),
                       Chip(
                         key: const Key('checkedInChip'),
                         avatar: const Icon(Icons.people_outline, size: 16),

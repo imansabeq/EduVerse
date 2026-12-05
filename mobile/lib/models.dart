@@ -28,10 +28,15 @@ class AppUser {
   final String fullName;
   final String email;
   final String role;
-  const AppUser(this.id, this.fullName, this.email, this.role);
-  factory AppUser.fromJson(Map<String, dynamic> j) =>
-      AppUser(_int(j['id']), _str(j['fullName']), _str(j['email']), _str(j['role']));
-  Map<String, dynamic> toJson() => {'id': id, 'fullName': fullName, 'email': email, 'role': role};
+
+  /// Tidy per-role number from the server (student 1..N, instructor 1..N).
+  /// 0 when the server did not send one; the screens then fall back to the id.
+  final int number;
+  const AppUser(this.id, this.fullName, this.email, this.role, [this.number = 0]);
+  factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
+      _int(j['id']), _str(j['fullName']), _str(j['email']), _str(j['role']), _int(j['number']));
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'fullName': fullName, 'email': email, 'role': role, 'number': number};
 }
 
 class Course {
@@ -61,19 +66,21 @@ class SessionInfo {
   final DateTime startsAt;
   final DateTime expiresAt;
   final bool isActive;
-  final int presentCount;
+    final int presentCount;
   final int enrolledCount;
+  final String location;
   const SessionInfo(this.id, this.courseId, this.courseTitle, this.startsAt, this.expiresAt,
-      this.isActive, this.presentCount, this.enrolledCount);
+      this.isActive, this.presentCount, this.enrolledCount, [this.location = '']);
   factory SessionInfo.fromJson(Map<String, dynamic> j) => SessionInfo(
       _int(j['id']),
       _int(j['courseId']),
       _str(j['courseTitle']),
       parseDate(j['startsAt']),
       parseDate(j['expiresAt']),
-      j['isActive'] == true,
+            j['isActive'] == true,
       _int(j['presentCount']),
-      _int(j['enrolledCount']));
+      _int(j['enrolledCount']),
+      _str(j['location']));
 }
 
 class SessionCreated {

@@ -271,9 +271,9 @@ class ApiClient extends ChangeNotifier {
 
   // ------------------------------------------------------------- attendance
 
-  Future<SessionCreated> startSession(int courseId, int minutes) async {
+    Future<SessionCreated> startSession(int courseId, int minutes, [String location = '']) async {
     final data = await _request('POST', '/api/attendance/sessions',
-        body: {'courseId': courseId, 'durationMinutes': minutes});
+        body: {'courseId': courseId, 'durationMinutes': minutes, 'location': location});
     return SessionCreated.fromJson(data as Map<String, dynamic>);
   }
 

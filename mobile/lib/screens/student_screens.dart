@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../course_about.dart';
+
 import '../models.dart';
 import '../scan_screen.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'feedback_screens.dart';
+import 'gradebook_screens.dart';
 import 'course_tabs.dart';
+import 'room_widgets.dart';
 
 // ============================================================== Catalog
 
@@ -80,7 +85,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     child: ListTile(
                       title: Text('${c.title} (${c.code})'),
                       subtitle: Text(
-                          '${c.instructorName}  |  ${c.studentCount} students${c.description.isEmpty ? '' : '\n${c.description}'}'),
+                          '${c.instructorName}  |  ${c.studentCount} students${c.description.isEmpty ? '' : '\n${c.description.split('\n').map((l) => l.trim()).firstWhere((l) => l.isNotEmpty && l.toLowerCase() != 'about this course', orElse: () => '')}'}'),
                       isThreeLine: c.description.isNotEmpty,
                       trailing: joined
                           ? const Chip(label: Text('Enrolled'))
@@ -161,20 +166,26 @@ class StudentCourseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: Text(course.title),
-          bottom: const TabBar(tabs: [
+          bottom: const TabBar(isScrollable: true, tabs: [
+            Tab(text: 'About'),
             Tab(text: 'Materials'),
             Tab(text: 'Quizzes'),
+            Tab(text: 'Grades'),
             Tab(text: 'Ask AI'),
+            Tab(text: 'Feedback'),
           ]),
         ),
         body: TabBarView(children: [
+          CourseAboutTab(course: course),
           MaterialsTab(course: course, canManage: false),
           QuizzesTab(course: course, canManage: false),
+          GradesTab(course: course, isStudent: true),
           ChatPanel(courseId: course.id),
+          FeedbackTab(course: course, isStudent: true),
         ]),
       ),
     );
@@ -260,6 +271,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
             child: Padding(
               padding: const EdgeInsets.all(Gap.l),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                OpenSessionsCard(onPick: (id) => setState(() => _session.text = '$id')),
+
                 Center(
                   child: CircleAvatar(
                     radius: 36,
