@@ -6,19 +6,18 @@
 ![C#](https://img.shields.io/badge/C%23-ASP.NET%20Core%208-239120?style=flat&logo=csharp&logoColor=white)
 ![EF Core](https://img.shields.io/badge/ORM-EF%20Core-512BD4?style=flat)
 ![Database](https://img.shields.io/badge/Database-SQLite%20%7C%20SQL%20Server-003B57?style=flat&logo=sqlite&logoColor=white)
-![UI](https://img.shields.io/badge/UI-Razor%20%2B%20Bootstrap%205-7952B3?style=flat&logo=bootstrap&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Razor%20%2B%20Bootstrap%205-0a8ca6?style=flat&logo=bootstrap&logoColor=white)
 ![Auth](https://img.shields.io/badge/Auth-JWT%20%2B%20Cookie-000000?style=flat&logo=jsonwebtokens&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Mobile-Flutter%203-02569B?style=flat&logo=flutter&logoColor=white)
-![AI](https://img.shields.io/badge/AI-Google%20Gemini-8E75B2?style=flat&logo=googlegemini&logoColor=white)
+![AI](https://img.shields.io/badge/AI-Google%20Gemini-0a8ca6?style=flat&logo=googlegemini&logoColor=white)
 
-EduVerse is a university graduation project: a complete learning platform where an **admin** runs the institution, **instructors** run their courses, and **students** attend, read, and get tested. It ships as **one ASP.NET Core application that serves two surfaces at once** — a JWT-secured JSON API for mobile clients and a server-rendered Razor website for the browser — over a single database and a single `dotnet run`.
+EduVerse is a university graduation project: a complete learning platform where an **admin** runs the institution, **instructors** run their courses, and **students** attend, read, and get tested. It ships as **one ASP.NET Core application that serves two surfaces at once** — a JWT-secured JSON API for mobile clients and a server-rendered Razor website for the browser — over a single database and a single `dotnet run`. Around that core it adds a gradebook with letter grades, a student progress tracker, a yes/no course feedback survey, a lecture/exam/deadline calendar, and lecture locations (rooms) on attendance sessions.
 
 Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose token is recomputed every 5 seconds from a server-only secret, so a screenshot forwarded to an absent friend is dead before it can be used. **Course material becomes study material**: Google Gemini generates quizzes from a lecture file, summarizes it, and answers student questions grounded in the course's own documents.
 
 ---
 
 ## 📌 Table of Contents
-- [Demo](#-demo)
 - [Why This Project](#-why-this-project)
 - [Feature Matrix](#-feature-matrix)
 - [System Architecture](#-system-architecture)
@@ -38,18 +37,6 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 
 ---
 
-## 🎬 Demo
-
-![EduVerse demo](docs/eduverse-demo.gif)
-
-![EduVerse mobile app](docs/eduverse-mobile.gif)
-
-▶️ [Watch the full 2-minute demo](docs/eduverse-demo-full.mp4)
-
-A 20-second tour: the admin dashboard, the rotating attendance QR counting down, a submitted quiz, and the AI assistant answering from the course material.
-
----
-
 ## 🌍 Why This Project
 
 Attendance in a lecture hall is still taken by calling names or passing a paper sheet, and it is trivially gamed: sign for a friend, send a photo of the sheet, walk in twenty minutes late. Course material is uploaded to a group chat and never read. Quizzes are written by hand, one question at a time, by a lecturer who already has forty other things to do.
@@ -64,12 +51,15 @@ EduVerse treats all three as one problem. A course is a container that holds its
 |---|---|---|---|
 | **Accounts** | Create, edit, delete, reset password, search | View students in own courses | Own profile page |
 | **Courses** | Create, edit, delete, search, assign instructor | View own courses | Browse catalog, enroll |
-| **Enrollment** | Add or remove a student from any course | Add or remove students from own course | Enroll / leave |
+| **Enrollment** | Add or remove a student from any course | Add or remove students from own course | Enroll |
 | **Materials** | View and download | Upload, list, open, download, delete | List and download (enrolled only) |
-| **Attendance** | View sessions and records per course | Start session, show live QR, close session | Scan/enter the code, view own history |
-| **Quizzes** | View | Create manually or generate with AI, view results | Take quiz, see own score |
-| **Reports** | Course report + CSV export | Attendance CSV, quiz results CSV, course report CSV | — |
-| **AI** | — | Generate quiz, summarize material | Summarize material, ask the assistant |
+| **Attendance** | View sessions and records per course | Start session (optional lecture location), show live QR, close session, see who checked in | Check in with the code, open sessions with their rooms, own attendance history |
+| **Quizzes** | View | Generate with AI, view results and CSV | Take quiz, see own score |
+| **Gradebook** | View | Add graded items, enter scores per student, see letter grades | See own grades per course |
+| **Progress and reports** | Course report + CSV export | Course report, attendance CSV, quiz results CSV | Own progress tracker across courses |
+| **Feedback survey** | View results | View results per course | Answer a 9-question yes/no survey per course, optionally anonymous |
+| **Calendar** | View, add, delete events | Add and delete lectures, exams and deadlines for own courses | View own calendar, filter by type |
+| **AI** | - | Generate quiz | Summarize material, ask the assistant |
 
 Role enforcement is not a UI trick. Every API controller checks the caller's role **and** their relationship to the specific course being touched, through a single `CourseAccess` service.
 
@@ -101,6 +91,10 @@ Role enforcement is not a UI trick. Every API controller checks the caller's rol
    │   MaterialContentService ·  text extraction for AI context                 │
    │   CourseAccess           ·  role + ownership checks per course             │
    │   GeminiService          ·  quiz / summary / assistant                     │
+   │   GradebookSetup · FeedbackSetup · CalendarSetup · LocationSetup           │
+   │                          ·  create their tables in an existing database,   │
+   │                             grade maths and demo data                      │
+   │   UserNumbers            ·  the small per-role numbers shown in the UI     │
    └───────────────┬─────────────────────────────────────┬──────────────────────┘
                    │                                     │
               EF Core                                HTTPS
@@ -183,6 +177,9 @@ User ──┬──< Enrollment >──┬── Course ──< Material
        │                  └──< Quiz ──< Question ──< QuestionOption
        │                                    │
        └──< QuizAttempt ────────────────────┘
+                          Course ──< GradeItem ──< GradeEntry >── User
+                          Course ──< CourseSurvey >── User
+                          Course ──< CourseEvent
 ```
 
 | Entity | Purpose |
@@ -195,6 +192,11 @@ User ──┬──< Enrollment >──┬── Course ──< Material
 | `AttendanceRecord` | One check-in, unique per (session, student) |
 | `Quiz` / `Question` / `QuestionOption` | Quiz attached to a course, optionally to one material |
 | `QuizAttempt` | A student's submitted answers and score |
+| `GradeItem` / `GradeEntry` | A graded piece of a course (title, max score) and one student's score on it |
+| `CourseSurvey` | One student's yes/no answers for one course, with an anonymous flag; one per student per course |
+| `CourseFeedback` | Older star-and-comment feedback table, kept so existing databases still fit; no longer shown |
+| `CourseEvent` | A course calendar entry: lecture, exam or deadline, with time, place and notes |
+| `AttendanceSession.Location` | Optional lecture location (room) stored on the session |
 
 ---
 
@@ -293,7 +295,18 @@ Set `"Database": { "Provider": "SqlServer" }` and point `ConnectionStrings:SqlSe
 | Student | `nour@eduverse.local` | `Student@123` |
 | Student | `karim@eduverse.local` | `Student@123` |
 
-Seeded data: three courses (CS101 and CS230 taught by Dr. Sara, CS310 by Dr. Omar), enrollments, one finished attendance session with check-ins, one **open** session for demoing the live QR, and sample materials.
+Seeded data on first run: three courses (CS101 and CS230 taught by Dr. Sara, CS310 by Dr. Omar), enrollments, one finished attendance session with check-ins, one **open** session for demoing the live QR, and sample materials.
+
+A bigger demo set is available on request, from the project folder:
+
+```bash
+dotnet run -- --demo-topup       # more instructors, about 90 students, 11 demo courses, sessions, quizzes
+dotnet run -- --gradebook-demo   # demo grade items and scores
+dotnet run -- --feedback-demo    # demo survey answers
+dotnet run -- --calendar-check   # demo calendar events
+```
+
+Each command prints a summary and exits. The top-up students are `student01@eduverse.local`, `student02@eduverse.local` and so on, all with `Student@123`; the extra instructors use `Instructor@123`.
 
 > [!WARNING]
 > These accounts are for local demos only. Change `Jwt:Key` and every demo password before exposing the app anywhere.
@@ -304,10 +317,10 @@ Seeded data: three courses (CS101 and CS230 taught by Dr. Sara, CS310 by Dr. Oma
 
 | Role | Pages |
 |---|---|
-| **Everyone** | `/Account/Login` · `/` redirects to the dashboard for the signed-in role · `/Profile` |
-| **Admin** | Dashboard with institution-wide numbers · Users list, create, edit, delete, reset password, search · Courses list, create, edit, delete, search |
-| **Instructor** | My courses · Course students (add / remove) · Attendance sessions and the **live rotating QR** page · Materials (upload, open, download, delete) · Quizzes list, manual creation and **AI generate** · Quiz results and CSV export · Course report and CSV export |
-| **Student** | Course catalog and enroll · My courses · Materials list and download · Attendance check-in · My attendance · Quizzes and results · AI assistant |
+| **Everyone** | `/Account/Login` (with one-click demo account buttons) · `/` redirects to the dashboard for the signed-in role · `/Profile` · `/Calendar` · `/Gradebook/Course/{id}` · `/Feedback/Course/{id}` |
+| **Admin** | Dashboard with institution-wide numbers · Users list, create, edit, delete, reset password, search · Courses list, create, edit, delete, search · Gradebook, feedback results, calendar and course report for any course |
+| **Instructor** | My courses · Course students (add / remove) · Attendance sessions with optional location and the **live rotating QR** page · Materials (upload, open, download, delete) · Quizzes list and **AI generate** · Quiz results and CSV export · Gradebook · Feedback results · Course calendar · Course report and CSV export |
+| **Student** | Course catalog and enroll · My courses · Materials list and download · Attendance check-in (shows open sessions with rooms) · My attendance · Quizzes and results · My grades · `/Progress` tracker · Feedback survey · Calendar · AI assistant |
 
 ### Demo the rotating QR in two windows
 
@@ -353,14 +366,14 @@ dotnet run --urls http://0.0.0.0:5080
 
 ### What is in it
 
-Login, role dashboards and profile; for the **admin** users and courses with search, create, edit, delete and password reset; for the **instructor** students, attendance with the live rotating QR, materials upload, quizzes and results, and the course report; for the **student** the catalog, enrollment, materials, check-in, attendance history, quizzes and the AI assistant.
+Sign in and profile for every role. **Admin:** dashboard, users and courses with search, create, edit, delete and password reset. **Instructor:** my courses, each with tabs for students, attendance (start a session with an optional location, live rotating QR, who checked in), materials upload, quizzes with AI generation and results, gradebook, feedback results and the course report; plus the calendar. **Student:** dashboard, catalog and enrollment, my courses with materials, quizzes, grades and feedback survey, check-in with open sessions and rooms, attendance history, progress tracker, calendar and the AI assistant.
 
 ### Differences from the web app
 
 - **CSV export is web-only.** The same data is shown as cards on mobile.
-- **Camera QR scanning works on Android only.** Flutter's camera plugin has no Linux desktop support, so on desktop the button is hidden and you type the `sessionId:code` - pasting the whole text into the code box works too.
-- **Hand-made quiz creation does not exist** in the backend at all; quizzes are generated with the AI button.
-- The backend's cookie-only actions (user and course edit/delete, password reset, profile edit, quiz results, course report) are reached through those same web pages by the app, so they work on Android and on Linux but **not in the Chrome build**.
+- **Camera QR scanning works on Android only.** The scanner plugin has no Linux desktop support, so on desktop the button is hidden and you type the `sessionId:code`; pasting the whole text into the code box works too.
+- **Hand-made quiz creation does not exist** in the backend; quizzes are generated with the AI button.
+- A few actions have no JSON endpoint and are reached through the web pages by the app: user and course edit and delete, profile edit, quiz results and the course report. They work on Android and on Linux but **not in the Chrome build**.
 
 ### Tests
 
@@ -401,6 +414,11 @@ All routes require `Authorization: Bearer <token>` except register and login. Er
 | Quizzes | `GET /api/quizzes?courseId=` · `GET /api/quizzes/{id}` · `POST /api/quizzes/{id}/submit` | Course members (students never receive the answer key) |
 | AI | `POST /api/ai/quiz` · `POST /api/ai/summarize` · `POST /api/ai/ask` | Instructor / course members / Student |
 | Dashboards | `GET /api/dashboard/admin` · `/instructor` · `/student` | Matching role |
+| Rooms | `GET /api/rooms/open` · `GET /api/rooms/history` | Student |
+| Gradebook | `GET /api/courses/{id}/grades` · `POST .../grades/items` · `DELETE .../grades/items/{itemId}` · `PUT .../grades/items/{itemId}/score` | Course members read; only the course instructor edits |
+| Progress | `GET /api/progress` | Student |
+| Feedback | `GET /api/courses/{id}/feedback` · `PUT` · `DELETE` | Course members read (results for the course instructor); `PUT` and `DELETE` are student-only |
+| Calendar | `GET /api/calendar/my` · `GET /api/calendar/course/{id}` · `POST /api/calendar` · `DELETE /api/calendar/{id}` | any / any / Instructor, Admin / Instructor, Admin |
 
 `EduVerse.http` contains a working request for every flow.
 
@@ -415,6 +433,10 @@ All routes require `Authorization: Bearer <token>` except register and login. Er
 - [x] Gemini quiz generation, summarization and grounded assistant
 - [x] Server-rendered web UI covering all three roles, with CSV exports
 - [x] **Flutter mobile client** for Android, Linux desktop and web
+- [x] Gradebook with letter grades and a student progress tracker
+- [x] Yes/no course feedback survey with an anonymous option
+- [x] Course calendar for lectures, exams and deadlines
+- [x] Lecture locations on attendance sessions
 - [ ] SQL Server deployment for the university demo
 - [ ] Notifications (email / push) for new materials, quizzes and attendance
 - [ ] EF Core migrations to replace `EnsureCreated` for safe schema evolution

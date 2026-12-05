@@ -6,7 +6,7 @@
 <div class="auth-split">
     <section class="auth-hero">
         <a class="brand p-0" href="~/">
-            <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+            <img class="brand-logo" src="~/img/eduverse-mark.png" alt="" style="object-fit:contain;background:none;" />
             EduVerse
         </a>
         <div>
@@ -21,11 +21,10 @@
 
     <section class="auth-panel">
         <div class="auth-box">
-            <a class="brand auth-mobile-brand p-0 mb-4" href="~/" style="color: var(--ev-ink)">
-                <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span> EduVerse
+            <a class="brand auth-mobile-brand p-0 mb-2" href="~/" style="color: var(--ev-ink); display: flex; align-items: center;">
+                <img src="~/img/eduverse-logo.png" alt="EduVerse" style="width:230px;max-width:100%;height:auto;display:block;margin:0 auto" />
             </a>
-            <h2 class="mb-1">Welcome back</h2>
-            <p class="text-muted mb-4">Log in to continue to your workspace.</p>
+            <p class="text-muted text-center mb-4" style="font-weight:400;">Log in to continue to your workspace.</p>
 
             @if (Model.Error != null)
             {
@@ -52,7 +51,7 @@
                 <span><b>Admin</b><small>admin@eduverse.local</small></span><i class="bi bi-arrow-right-short"></i>
             </button>
             <button type="button" class="demo-chip" data-email="sara@eduverse.local" data-pass="Instructor@123">
-                <span class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="bi bi-easel2-fill"></i></span>
+                <span class="avatar" style="background:linear-gradient(135deg,#0e7490,#0a8ca6)"><i class="bi bi-easel2-fill"></i></span>
                 <span><b>Instructor</b><small>sara@eduverse.local</small></span><i class="bi bi-arrow-right-short"></i>
             </button>
             <button type="button" class="demo-chip" data-email="mona@eduverse.local" data-pass="Student@123">
