@@ -42,8 +42,15 @@ Two pieces do the heavy lifting. **Attendance is a rotating QR code** whose toke
 
 Two short screen recordings of the running system.
 
-- **[Web app walkthrough (1:23)](docs/eduverse-demo-web.mp4)**: signing in as instructor and admin, uploading and downloading course material, generating a quiz from a lecture file with Gemini, and running a live attendance session with the rotating QR code.
-- **[Mobile app walkthrough (1:02)](docs/eduverse-demo-mobile.mp4)**: the Flutter client on a phone screen: signing in, the course catalog and enrollment, asking the AI assistant about course material, and taking a practice quiz.
+**Web app walkthrough (1:23)**: signing in as instructor and admin, uploading and downloading course material, generating a quiz from a lecture file with Gemini, and running a live attendance session with the rotating QR code.
+
+<!-- DROP-WEB-HERE -->
+
+**Mobile app walkthrough (1:02)**: the Flutter client on a phone screen: signing in, the course catalog and enrollment, asking the AI assistant about course material, and taking a practice quiz.
+
+<!-- DROP-MOBILE-HERE -->
+
+Also committed as mp4: [web](docs/eduverse-demo-web.mp4) and [mobile](docs/eduverse-demo-mobile.mp4).
 
 ---
 
