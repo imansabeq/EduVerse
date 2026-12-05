@@ -71,8 +71,12 @@ void main() {
 
   testWidgets('login: wrong password shows the error, right password opens the student dashboard',
       (tester) async {
+    // phone-sized screen: the login card with the logo is taller than the default 800x600 test window
+    tester.view.physicalSize = const Size(460, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(EduVerseApp(client: ApiClient.instance));
-    expect(find.text('Sign in to continue'), findsOneWidget);
+    expect(find.text('Sign in to continue to your account.'), findsOneWidget);
     expect(find.textContaining('Sign up'), findsNothing); // no self-registration
 
     await tester.tap(find.byKey(const Key('loginButton')));
@@ -88,7 +92,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('passwordField')), 'Student@123');
     await tester.tap(find.byKey(const Key('loginButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome, Mona Ahmed'), findsOneWidget);
+    expect(find.text('Welcome back,'), findsOneWidget);
+    expect(find.text('Mona Ahmed'), findsWidgets);
     expect(find.text('Attendance rate'), findsOneWidget);
     expect(find.text('75%'), findsWidgets);
     expect(ApiClient.instance.isLoggedIn, true);
@@ -101,7 +106,7 @@ void main() {
     expect(find.text('Users'), findsNothing);
     await tester.tap(find.byKey(const Key('logoutTile')));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to continue'), findsOneWidget);
+    expect(find.text('Sign in to continue to your account.'), findsOneWidget);
   });
 
   testWidgets('check-in screen: success and error messages', (tester) async {
@@ -186,7 +191,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('passwordField')), 'Student@123');
     await tester.tap(find.byKey(const Key('loginButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome, Mona Ahmed'), findsOneWidget);
+    expect(find.text('Welcome back,'), findsOneWidget);
+    expect(find.text('Mona Ahmed'), findsWidgets);
     expect(find.byKey(const Key('roleChip')), findsOneWidget);
     expect(find.text('Course catalog'), findsOneWidget); // permanent side navigation
     await tester.tap(find.byKey(const Key('overflowMenu')));
@@ -194,6 +200,6 @@ void main() {
     expect(find.text('Profile'), findsWidgets);
     await tester.tap(find.text('Log out').last);
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to continue'), findsOneWidget);
+    expect(find.text('Sign in to continue to your account.'), findsOneWidget);
   });
 }
