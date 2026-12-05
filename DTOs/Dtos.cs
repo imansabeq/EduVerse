@@ -22,7 +22,7 @@ public class CreateUserRequest : RegisterRequest
     [Required] public string Role { get; set; } = "";
 }
 
-public record UserDto(int Id, string FullName, string Email, string Role);
+public record UserDto(int Id, string FullName, string Email, string Role, int Number = 0);
 public record AuthResponse(string Token, DateTime ExpiresAt, UserDto User);
 
 // ---------- Courses ----------
@@ -45,6 +45,7 @@ public record CourseDto(int Id, string Title, string Code, string Description, i
 // ---------- Attendance ----------
 public class CreateSessionRequest
 {
+    public string Location { get; set; } = "";
     public int CourseId { get; set; }
     [Range(1, 600)] public int DurationMinutes { get; set; } = 90;
 }
@@ -57,7 +58,7 @@ public class CheckInRequest
 
 public record SessionCreatedDto(int SessionId, string Token, DateTime TokenExpiresAt, DateTime SessionExpiresAt, int TokenWindowSeconds);
 public record TokenDto(int SessionId, string Token, DateTime TokenExpiresAt, double SecondsRemaining);
-public record SessionDto(int Id, int CourseId, string CourseTitle, DateTime StartsAt, DateTime ExpiresAt, bool IsActive, int PresentCount, int EnrolledCount);
+public record SessionDto(int Id, int CourseId, string CourseTitle, DateTime StartsAt, DateTime ExpiresAt, bool IsActive, int PresentCount, int EnrolledCount, string Location);
 public record AttendanceRecordDto(int StudentId, string StudentName, DateTime MarkedAt);
 public record MyAttendanceDto(int SessionId, int CourseId, string CourseTitle, DateTime MarkedAt);
 

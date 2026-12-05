@@ -28,7 +28,10 @@
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Sessions", "Instructor", new { courseId = c.Id })">Attendance</a>
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Materials", "Instructor", new { courseId = c.Id })">Materials</a>
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Quizzes", "Instructor", new { courseId = c.Id })">Quizzes</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "Calendar", new { courseId = c.Id })">Calendar</a>
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "Report", new { id = c.Id })">Report</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "FeedbackWeb", new { id = c.Id })">Feedback</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "GradebookWeb", new { id = c.Id })">Grades</a>
                 </div>
             </div>
         </div>

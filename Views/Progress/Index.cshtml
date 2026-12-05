@@ -1,0 +1,64 @@
+@model EduVerse.Api.Controllers.ProgressDto
+@{
+    ViewData["Title"] = "My progress";
+    string Bar(double v) => v >= 75 ? "bg-success" : v >= 50 ? "" : "bg-danger";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">My progress</h3>
+    <a class="btn btn-outline-primary" href="@Url.Action("MyCourses", "Student")">My courses</a>
+</div>
+
+@if (Model.Courses.Count == 0)
+{
+    <div class="alert alert-info">You are not enrolled in any course yet.</div>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body text-center">
+            <div class="text-muted small">Overall</div><div class="display-6 fw-bold">@Model.Overall.ToString("0")%</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body text-center">
+            <div class="text-muted small">Attendance</div><div class="display-6 fw-bold">@Model.AttendancePercent.ToString("0")%</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body text-center">
+            <div class="text-muted small">Quiz average</div><div class="display-6 fw-bold">@Model.QuizAveragePercent.ToString("0")%</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body text-center">
+            <div class="text-muted small">Grades</div><div class="display-6 fw-bold">@(Model.GradePercent == null ? "-" : Model.GradePercent.Value.ToString("0") + "%")</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var c in Model.Courses)
+        {
+            <div class="col-lg-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-dark mb-1">@c.Code</span>
+                                <h5 class="mb-0">@c.Title</h5>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-3 fw-bold">@c.Overall.ToString("0")%</div>
+                                <div class="text-muted small">overall</div>
+                            </div>
+                        </div>
+
+                        <div class="small d-flex justify-content-between"><span>Attendance</span><span>@c.Attended / @c.Sessions sessions (@c.AttendancePercent.ToString("0")%)</span></div>
+                        <div class="progress mb-2" style="height:8px"><div class="progress-bar @Bar(c.AttendancePercent)" style="width:@c.AttendancePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+
+                        <div class="small d-flex justify-content-between"><span>Quizzes</span><span>@c.QuizzesTaken / @c.Quizzes taken (average @c.QuizAveragePercent.ToString("0")%)</span></div>
+                        <div class="progress mb-2" style="height:8px"><div class="progress-bar @Bar(c.QuizAveragePercent)" style="width:@c.QuizAveragePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+
+                        <div class="small d-flex justify-content-between"><span>Grades</span><span>@(c.GradePercent == null ? "not graded yet" : c.GradePercent.Value.ToString("0.0") + "% (" + c.GradeLetter + ")")</span></div>
+                        <div class="progress mb-3" style="height:8px"><div class="progress-bar @Bar(c.GradePercent ?? 0)" style="width:@((c.GradePercent ?? 0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+
+                        <div class="small text-muted mb-2"><i class="bi bi-folder2-open me-1"></i>@c.Materials @(c.Materials == 1 ? "material" : "materials") in this course</div>
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "GradebookWeb", new { id = c.CourseId })">Grades</a>
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Materials", "Student", new { courseId = c.CourseId })">Materials</a>
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Index", "Quiz", new { courseId = c.CourseId })">Quizzes</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -12,11 +12,15 @@
         <form method="post" asp-controller="Instructor" asp-action="CreateSession" class="row g-2 align-items-end">
             @Html.AntiForgeryToken()
             <input type="hidden" name="courseId" value="@Model.CourseId" />
-            <div class="col-auto">
+                        <div class="col-6">
                 <label class="form-label mb-1">Duration (minutes)</label>
                 <input class="form-control" type="number" name="durationMinutes" value="90" min="1" max="600" />
             </div>
-            <div class="col-auto">
+            <div class="col-6">
+                <label class="form-label mb-1">Lecture location <span class="text-muted">(optional)</span></label>
+                <input class="form-control" type="text" name="location" maxlength="120" placeholder="Room B204" />
+            </div>
+            <div class="col-12">
                 <button type="submit" class="btn btn-primary">Start session &amp; show QR</button>
             </div>
         </form>
@@ -26,17 +30,18 @@
 <div class="card">
     <table class="table table-hover mb-0">
         <thead>
-            <tr><th>Session</th><th>Started</th><th>Expires</th><th>Status</th><th>Present</th><th></th></tr>
+                        <tr><th>Session</th><th>Where</th><th>Started</th><th>Expires</th><th>Status</th><th>Present</th><th></th></tr>
         </thead>
         <tbody>
             @if (Model.Sessions.Count == 0)
             {
-                <tr><td colspan="6" class="text-muted">No sessions yet.</td></tr>
+                                <tr><td colspan="7" class="text-muted">No sessions yet.</td></tr>
             }
             @foreach (var s in Model.Sessions)
             {
                 <tr>
-                    <td>#@s.Id</td>
+                                        <td>#@s.Id</td>
+                    <td>@(string.IsNullOrWhiteSpace(s.Location) ? "-" : s.Location)</td>
                     <td>@s.StartsAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
                     <td>@s.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
                     <td>

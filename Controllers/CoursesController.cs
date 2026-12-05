@@ -125,10 +125,14 @@ public class CoursesController : ApiControllerBase
     public async Task<IActionResult> Students(int id)
     {
         if (!await _access.CanManage(id, CurrentUserId, CurrentRole)) return Fail(403, "You can only manage your own courses.");
-        var list = await _db.Enrollments.Where(e => e.CourseId == id)
+        var rows = await _db.Enrollments.Where(e => e.CourseId == id)
             .OrderBy(e => e.Student!.FullName)
-            .Select(e => new UserDto(e.Student!.Id, e.Student.FullName, e.Student.Email, e.Student.Role))
+            .Select(e => new { e.Student!.Id, e.Student.FullName, e.Student.Email, e.Student.Role })
             .ToListAsync();
+        var numbers = await UserNumbers.MapAsync(_db);
+        var list = rows
+            .Select(e => new UserDto(e.Id, e.FullName, e.Email, e.Role, numbers.TryGetValue(e.Id, out var n) ? n : 0))
+            .ToList();
         return Ok(list);
     }
 }

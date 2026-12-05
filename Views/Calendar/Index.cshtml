@@ -1,0 +1,91 @@
+@model CalendarPageVm
+@{
+    ViewData["Title"] = "Calendar";
+    string Badge(string t) => t == "exam" ? "bg-danger" : t == "deadline" ? "bg-warning text-dark" : "bg-primary";
+    string Ico(string t) => t == "exam" ? "bi-clipboard-check" : t == "deadline" ? "bi-flag" : "bi-easel";
+    var filters = new (string Key, string Label)[] { ("", "Everything"), ("lecture", "Lectures"), ("exam", "Exams"), ("deadline", "Deadlines") };
+}
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <h3 class="mb-0">Calendar</h3>
+    <span class="text-muted small">@Model.Upcoming.Count coming up &middot; @Model.LectureCount lectures &middot; @Model.ExamCount exams &middot; @Model.DeadlineCount deadlines</span>
+</div>
+<p class="text-muted">@Model.Subtitle</p>
+
+<div class="mb-3">
+    @foreach (var f in filters)
+    {
+        var on = string.Equals(Model.Type, f.Key, StringComparison.OrdinalIgnoreCase);
+        <a class="btn btn-sm @(on ? "btn-dark" : "btn-outline-secondary") me-1 mb-1"
+           href="@Url.Action("Index", "Calendar", new { type = f.Key })">@f.Label</a>
+    }
+</div>
+
+@if (Model.Courses.Count > 0)
+{
+    <div class="mb-4">
+        <div class="text-muted small mb-1">Per course</div>
+        @foreach (var c in Model.Courses)
+        {
+            <a class="btn btn-sm btn-outline-primary me-1 mb-1" href="@Url.Action("Course", "Calendar", new { courseId = c.Id })">
+                <i class="bi bi-calendar3 me-1"></i>@c.Code
+            </a>
+        }
+    </div>
+}
+
+@if (Model.Upcoming.Count == 0)
+{
+    <div class="alert alert-info">Nothing coming up@(string.IsNullOrEmpty(Model.Type) ? "" : " in this filter"). Open a course above to see its calendar.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var e in Model.Upcoming)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="badge @Badge(e.Type)"><i class="bi @Ico(e.Type) me-1"></i>@e.TypeLabel</span>
+                            <span class="text-muted small">@e.CourseCode</span>
+                        </div>
+                        <h5 class="card-title mt-2 mb-1">@e.Title</h5>
+                        <div class="small"><i class="bi bi-clock me-1"></i>@e.StartsAt.ToLocalTime().ToString("ddd d MMM, HH:mm")@(e.EndsAt > e.StartsAt ? " - " + e.EndsAt.ToLocalTime().ToString("HH:mm") : "")</div>
+                        @if (!string.IsNullOrWhiteSpace(e.Location))
+                        {
+                            <div class="small"><i class="bi bi-geo-alt me-1"></i>@e.Location</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(e.Notes))
+                        {
+                            <p class="card-text small text-muted mt-2 mb-0">@e.Notes</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "Calendar", new { courseId = e.CourseId })">Course calendar</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.Past.Count > 0)
+{
+    <h5 class="mt-4 mb-2">Past</h5>
+    <div class="card">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>When</th><th>What</th><th>Course</th><th>Where</th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.Past)
+                {
+                    <tr>
+                        <td>@e.StartsAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><span class="badge @Badge(e.Type) me-1">@e.TypeLabel</span>@e.Title</td>
+                        <td>@e.CourseCode</td>
+                        <td>@(string.IsNullOrWhiteSpace(e.Location) ? "-" : e.Location)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

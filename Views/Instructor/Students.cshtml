@@ -9,7 +9,7 @@
 <div class="card" style="max-width: 720px;">
     <table class="table table-hover mb-0">
         <thead>
-            <tr><th>#</th><th>Name</th><th>Email</th><th></th></tr>
+            <tr><th>No.</th><th>Name</th><th>Email</th><th></th></tr>
         </thead>
         <tbody>
             @if (Model.Students.Count == 0)
@@ -19,7 +19,7 @@
             @foreach (var s in Model.Students)
             {
                 <tr>
-                    <td>@s.Id</td>
+                    <td>@(s.Number > 0 ? s.Number : s.Id)</td>
                     <td>@s.FullName</td>
                     <td>@s.Email</td>
                     <td class="text-end">

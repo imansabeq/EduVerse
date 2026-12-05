@@ -71,6 +71,9 @@ public class InstructorController : Controller
             .OrderBy(e => e.Student!.FullName)
             .Select(e => new UserRowVm { Id = e.Student!.Id, FullName = e.Student.FullName, Email = e.Student.Email, Role = e.Student.Role })
             .ToListAsync();
+        var numbers = await UserNumbers.MapAsync(_db);
+        foreach (var s in students) s.Number = numbers.TryGetValue(s.Id, out var n) ? n : 0;
+        students = students.OrderBy(s => s.Number).ToList(); // sorted by No.
         return View(new StudentsPageVm { CourseId = id, CourseTitle = course.Title, Students = students });
     }
 
@@ -102,8 +105,10 @@ public class InstructorController : Controller
                 StartsAt = s.StartsAt,
                 ExpiresAt = s.ExpiresAt,
                 IsActive = s.ExpiresAt > now,
-                Present = present.TryGetValue(s.Id, out var n) ? n : 0,
-                Enrolled = enrolled
+                                Present = present.TryGetValue(s.Id, out var n) ? n : 0,
+                Enrolled = enrolled,
+                Location = s.Location
+
             }).ToList()
         };
         return View(vm);
@@ -112,11 +117,13 @@ public class InstructorController : Controller
     /// <summary>Creates a session exactly like POST /api/attendance/sessions, then shows its QR page.</summary>
     [HttpPost("CreateSession")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateSession(int courseId, int durationMinutes)
+        public async Task<IActionResult> CreateSession(int courseId, int durationMinutes, string? location)
     {
         if (!await _access.CanManage(courseId, Uid, AppRoles.Instructor)) return Forbid();
         if (durationMinutes < 1) durationMinutes = 1;
         if (durationMinutes > 600) durationMinutes = 600;
+        location = (location ?? string.Empty).Trim();
+
 
         var now = DateTimeOffset.UtcNow;
         var session = new AttendanceSession
@@ -124,8 +131,9 @@ public class InstructorController : Controller
             CourseId = courseId,
             InstructorId = Uid,
             StartsAt = now.UtcDateTime,
-            ExpiresAt = now.UtcDateTime.AddMinutes(durationMinutes),
-            Secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+                        ExpiresAt = now.UtcDateTime.AddMinutes(durationMinutes),
+            Secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            Location = location
         };
         _db.AttendanceSessions.Add(session);
         await _db.SaveChangesAsync();
@@ -138,7 +146,7 @@ public class InstructorController : Controller
         var session = await _db.AttendanceSessions.Include(s => s.Course)
             .FirstOrDefaultAsync(s => s.Id == id && s.InstructorId == Uid);
         if (session == null) return NotFound();
-        return View(new SessionQrVm { SessionId = id, CourseTitle = session.Course!.Title, ExpiresAt = session.ExpiresAt });
+                return View(new SessionQrVm { SessionId = id, CourseTitle = session.Course!.Title, ExpiresAt = session.ExpiresAt, Location = session.Location });
     }
 
     /// <summary>

@@ -27,6 +27,11 @@ public class AppDbContext : DbContext
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<CourseEvent> CourseEvents => Set<CourseEvent>();
+    public DbSet<CourseFeedback> CourseFeedbacks => Set<CourseFeedback>();
+    public DbSet<GradeItem> GradeItems => Set<GradeItem>();
+    public DbSet<GradeEntry> GradeEntries => Set<GradeEntry>();
+    public DbSet<CourseSurvey> CourseSurveys => Set<CourseSurvey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -40,6 +45,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<Course>().HasIndex(c => c.Code).IsUnique();
         modelBuilder.Entity<Enrollment>().HasIndex(e => new { e.CourseId, e.StudentId }).IsUnique();
+        modelBuilder.Entity<CourseFeedback>().HasIndex(f => new { f.CourseId, f.StudentId }).IsUnique();
+        modelBuilder.Entity<CourseSurvey>().HasIndex(f => new { f.CourseId, f.StudentId }).IsUnique();
+        modelBuilder.Entity<GradeEntry>().HasIndex(e => new { e.GradeItemId, e.StudentId }).IsUnique();
 
         // One check-in per student per session, enforced by the database itself.
         modelBuilder.Entity<AttendanceRecord>().HasIndex(r => new { r.SessionId, r.StudentId }).IsUnique();

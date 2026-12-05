@@ -28,13 +28,13 @@
 <div class="card">
     <table class="table table-hover mb-0">
         <thead>
-            <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+            <tr><th>No.</th><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var u in Model.Users)
             {
                 <tr>
-                    <td>@u.Id</td>
+                    <td>@(u.Number > 0 ? u.Number : u.Id)</td>
                     <td>@u.FullName</td>
                     <td>@u.Email</td>
                     <td><span class="badge bg-secondary">@u.Role</span></td>

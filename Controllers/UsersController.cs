@@ -29,9 +29,13 @@ public class UsersController : ApiControllerBase
         if (!IsAdmin) q = q.Where(u => u.Role == AppRoles.Student);
         else if (!string.IsNullOrWhiteSpace(role)) q = q.Where(u => u.Role == role);
 
-        var list = await q.OrderBy(u => u.FullName)
-            .Select(u => new UserDto(u.Id, u.FullName, u.Email, u.Role))
+        var rows = await q.OrderBy(u => u.FullName)
+            .Select(u => new { u.Id, u.FullName, u.Email, u.Role })
             .ToListAsync();
+        var numbers = await UserNumbers.MapAsync(_db);
+        var list = rows
+            .Select(u => new UserDto(u.Id, u.FullName, u.Email, u.Role, numbers.TryGetValue(u.Id, out var n) ? n : 0))
+            .ToList();
         return Ok(list);
     }
 
@@ -47,6 +51,6 @@ public class UsersController : ApiControllerBase
         var user = new User { FullName = req.FullName.Trim(), Email = email, PasswordHash = _passwords.Hash(req.Password), Role = req.Role };
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
-        return Ok(new UserDto(user.Id, user.FullName, user.Email, user.Role));
+        return Ok(new UserDto(user.Id, user.FullName, user.Email, user.Role, await UserNumbers.ForAsync(_db, user.Id)));
     }
 }

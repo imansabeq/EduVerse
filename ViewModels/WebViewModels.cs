@@ -15,6 +15,8 @@ public class LoginVm
 public class UserRowVm
 {
     public int Id { get; set; }
+    /// <summary>Tidy per-role number shown in the tables (student 1..N, instructor 1..N).</summary>
+    public int Number { get; set; }
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
     public string Role { get; set; } = "";
@@ -92,6 +94,7 @@ public class StudentsPageVm
 
 public class SessionRowVm
 {
+    public string Location { get; set; } = "";
     public int Id { get; set; }
     public DateTime StartsAt { get; set; }
     public DateTime ExpiresAt { get; set; }
@@ -109,6 +112,7 @@ public class SessionsPageVm
 
 public class SessionQrVm
 {
+    public string Location { get; set; } = "";
     public int SessionId { get; set; }
     public string CourseTitle { get; set; } = "";
     public DateTime ExpiresAt { get; set; }
@@ -151,6 +155,7 @@ public class MyCourseRowVm
 
 public class ActiveSessionVm
 {
+    public string Location { get; set; } = "";
     public int Id { get; set; }
     public string CourseTitle { get; set; } = "";
     public DateTime ExpiresAt { get; set; }
@@ -165,6 +170,7 @@ public class CheckInVm
 
 public class MyAttendanceRowVm
 {
+    public string Location { get; set; } = "";
     public int SessionId { get; set; }
     public string CourseTitle { get; set; } = "";
     public DateTime MarkedAt { get; set; }

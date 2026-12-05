@@ -217,7 +217,9 @@ public class StudentController : Controller
             return View(vm);
         }
 
-        TempData["ok"] = "Attendance recorded.";
+                TempData["ok"] = string.IsNullOrWhiteSpace(session.Location)
+            ? "Attendance recorded."
+            : "Attendance recorded. Today's lecture is at " + session.Location + ".";
         return RedirectToAction("MyAttendance");
     }
 
@@ -228,7 +230,7 @@ public class StudentController : Controller
         return await _db.AttendanceSessions
             .Where(s => s.StartsAt <= now && s.ExpiresAt > now && s.Course!.Enrollments.Any(e => e.StudentId == uid))
             .OrderBy(s => s.ExpiresAt)
-            .Select(s => new ActiveSessionVm { Id = s.Id, CourseTitle = s.Course!.Title, ExpiresAt = s.ExpiresAt })
+                        .Select(s => new ActiveSessionVm { Id = s.Id, CourseTitle = s.Course!.Title, ExpiresAt = s.ExpiresAt, Location = s.Location })
             .ToListAsync();
     }
 
@@ -240,7 +242,7 @@ public class StudentController : Controller
         var uid = Uid;
         var rows = await _db.AttendanceRecords.Where(r => r.StudentId == uid)
             .OrderByDescending(r => r.MarkedAt)
-            .Select(r => new MyAttendanceRowVm { SessionId = r.SessionId, CourseTitle = r.Session!.Course!.Title, MarkedAt = r.MarkedAt })
+                        .Select(r => new MyAttendanceRowVm { SessionId = r.SessionId, CourseTitle = r.Session!.Course!.Title, MarkedAt = r.MarkedAt, Location = r.Session!.Location })
             .ToListAsync();
         return View(rows);
     }

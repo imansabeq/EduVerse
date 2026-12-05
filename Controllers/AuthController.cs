@@ -33,7 +33,7 @@ public class AuthController : ApiControllerBase
         var user = new User { FullName = req.FullName.Trim(), Email = email, PasswordHash = _passwords.Hash(req.Password), Role = AppRoles.Student };
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
-        return Ok(BuildAuth(user));
+        return Ok(await BuildAuth(user));
     }
 
     [HttpPost("login")]
@@ -46,7 +46,7 @@ public class AuthController : ApiControllerBase
         {
             return Fail(401, "Wrong email or password.");
         }
-        return Ok(BuildAuth(user));
+        return Ok(await BuildAuth(user));
     }
 
     [HttpGet("me")]
@@ -55,12 +55,12 @@ public class AuthController : ApiControllerBase
     {
         var user = await _db.Users.FindAsync(CurrentUserId);
         if (user == null) return Fail(401, "User no longer exists.");
-        return Ok(new UserDto(user.Id, user.FullName, user.Email, user.Role));
+        return Ok(new UserDto(user.Id, user.FullName, user.Email, user.Role, await UserNumbers.ForAsync(_db, user.Id)));
     }
 
-    private AuthResponse BuildAuth(User user)
+    private async Task<AuthResponse> BuildAuth(User user)
     {
         var (token, expires) = _tokens.Create(user);
-        return new AuthResponse(token, expires, new UserDto(user.Id, user.FullName, user.Email, user.Role));
+        return new AuthResponse(token, expires, new UserDto(user.Id, user.FullName, user.Email, user.Role, await UserNumbers.ForAsync(_db, user.Id)));
     }
 }

@@ -1,0 +1,114 @@
+@model GradebookPageVm
+@using EduVerse.Api.Controllers
+@{
+    ViewData["Title"] = "Grades";
+    string Badge(string letter) => letter switch { "A" => "bg-success", "B" => "bg-info text-dark", "C" => "bg-warning text-dark", "D" => "bg-secondary", "-" => "bg-light text-muted border", _ => "bg-danger" };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h3 class="mb-0">Grades</h3>
+        <div class="text-muted">@Model.CourseTitle <span class="badge bg-dark ms-1">@Model.CourseCode</span></div>
+    </div>
+    @if (Model.IsManager && Model.ClassAverage != null)
+    {
+        <div class="text-end"><div class="text-muted small">Class average</div><div class="fs-4 fw-bold">@Model.ClassAverage.Value.ToString("0.0")%</div></div>
+    }
+</div>
+
+@if (Model.Items.Count == 0 && !Model.IsManager)
+{
+    <div class="alert alert-info">No grades have been published for this course yet.</div>
+}
+
+@if (Model.IsManager)
+{
+    <div class="card stat-card mb-3">
+        <div class="card-body">
+            <form method="post" asp-controller="GradebookWeb" asp-action="AddItem" asp-route-id="@Model.CourseId" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label mb-1">New graded item</label>
+                    <input class="form-control" name="title" maxlength="80" placeholder="e.g. Midterm exam" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Out of</label>
+                    <input class="form-control" name="maxScore" type="number" step="any" min="1" max="1000" value="100" required />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" type="submit">Add item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.Items.Count > 0)
+{
+    <form method="post" asp-controller="GradebookWeb" asp-action="Save" asp-route-id="@Model.CourseId">
+        <div class="card stat-card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            @foreach (var it in Model.Items)
+                            {
+                                <th class="text-center">
+                                    @it.Title<div class="text-muted small fw-normal">out of @it.MaxScore.ToString("0.##")</div>
+                                </th>
+                            }
+                            <th class="text-center">Total</th>
+                            <th class="text-center">Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td>@r.StudentName</td>
+                                @foreach (var it in Model.Items)
+                                {
+                                    <td class="text-center">
+                                        @if (Model.IsManager)
+                                        {
+                                            <input class="form-control form-control-sm text-center mx-auto" style="width:5rem" name="score_@(r.StudentId)_@(it.Id)" inputmode="decimal"
+                                                   value="@(r.Scores.TryGetValue(it.Id, out var sc) ? sc.ToString("0.##") : "")" />
+                                        }
+                                        else
+                                        {
+                                            @(r.Scores.TryGetValue(it.Id, out var sc2) ? sc2.ToString("0.##") : "-")
+                                        }
+                                    </td>
+                                }
+                                <td class="text-center fw-semibold">@(r.Percent == null ? "-" : r.Percent.Value.ToString("0.0") + "%")</td>
+                                <td class="text-center"><span class="badge @Badge(r.Letter)">@r.Letter</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.IsManager)
+        {
+            <div class="mt-3 d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary" type="submit">Save grades</button>
+            </div>
+        }
+    </form>
+
+    @if (Model.IsManager)
+    {
+        <div class="mt-3">
+            <span class="text-muted small me-2">Remove an item:</span>
+            @foreach (var it in Model.Items)
+            {
+                <form method="post" asp-controller="GradebookWeb" asp-action="DeleteItem" asp-route-id="@Model.CourseId" asp-route-itemId="@it.Id" class="d-inline"
+                      onsubmit="return confirm('Remove @it.Title and all its scores?');">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">@it.Title</button>
+                </form>
+            }
+        </div>
+        <p class="text-muted small mt-3 mb-0">Leave a box empty for "not graded yet". The total only counts the items that have a score.
+            Grade letters: A 90+, B 80+, C 70+, D 60+, otherwise F.</p>
+    }
+}

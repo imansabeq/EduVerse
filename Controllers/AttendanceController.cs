@@ -43,7 +43,8 @@ public class AttendanceController : ApiControllerBase
             InstructorId = uid,
             StartsAt = now.UtcDateTime,
             ExpiresAt = now.UtcDateTime.AddMinutes(req.DurationMinutes),
-            Secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+                        Secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            Location = (req.Location ?? string.Empty).Trim()
         };
         _db.AttendanceSessions.Add(session);
         await _db.SaveChangesAsync();
@@ -112,7 +113,8 @@ public class AttendanceController : ApiControllerBase
             // Two requests raced; the unique index (session, student) let only one through.
             return Fail(409, "You already checked in to this session.");
         }
-        return Ok(new { message = "Attendance recorded.", markedAt = now.UtcDateTime });
+                var where = string.IsNullOrWhiteSpace(session.Location) ? "" : " Today's lecture is at " + session.Location + ".";
+        return Ok(new { message = "Attendance recorded." + where, markedAt = now.UtcDateTime });
     }
 
     /// <summary>Sessions for a course (owner or Admin).</summary>
@@ -128,7 +130,8 @@ public class AttendanceController : ApiControllerBase
                 s.Id, s.CourseId, s.Course!.Title, s.StartsAt, s.ExpiresAt,
                 s.ExpiresAt > now,
                 _db.AttendanceRecords.Count(r => r.SessionId == s.Id),
-                _db.Enrollments.Count(e => e.CourseId == s.CourseId)))
+                                _db.Enrollments.Count(e => e.CourseId == s.CourseId),
+                s.Location))
             .ToListAsync();
         return Ok(list);
     }

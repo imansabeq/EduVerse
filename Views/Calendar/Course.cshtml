@@ -1,0 +1,134 @@
+@model CalendarPageVm
+@{
+    ViewData["Title"] = "Calendar";
+    string Badge(string t) => t == "exam" ? "bg-danger" : t == "deadline" ? "bg-warning text-dark" : "bg-primary";
+    string Ico(string t) => t == "exam" ? "bi-clipboard-check" : t == "deadline" ? "bi-flag" : "bi-easel";
+}
+<div class="d-flex justify-content-between align-items-center mb-1">
+    <h3 class="mb-0">@Model.Heading</h3>
+    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Calendar")"><i class="bi bi-arrow-left me-1"></i>All courses</a>
+</div>
+<p class="text-muted">@Model.Subtitle</p>
+
+@if (Model.CanManage)
+{
+    <div class="card mb-4" style="max-width: 720px;">
+        <div class="card-body">
+            <h5 class="card-title">Add an event</h5>
+            <form method="post" asp-controller="Calendar" asp-action="Create" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                <div class="col-md-6">
+                    <label class="form-label mb-1">Title</label>
+                    <input class="form-control" type="text" name="title" maxlength="120" placeholder="Lecture 7: Normalisation" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label mb-1">Kind</label>
+                    <select class="form-select" name="type">
+                        <option value="lecture">Lecture</option>
+                        <option value="exam">Exam</option>
+                        <option value="deadline">Deadline</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1">Date</label>
+                    <input class="form-control" type="date" name="date" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Time</label>
+                    <input class="form-control" type="time" name="time" value="10:00" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Minutes</label>
+                    <input class="form-control" type="number" name="durationMinutes" value="90" min="0" max="600" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label mb-1">Room <span class="text-muted">(optional)</span></label>
+                    <input class="form-control" type="text" name="location" maxlength="120" placeholder="Room B204, Building 3" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label mb-1">Note <span class="text-muted">(optional)</span></label>
+                    <input class="form-control" type="text" name="notes" maxlength="240" placeholder="Closed book" />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Add to calendar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.Upcoming.Count == 0)
+{
+    <div class="alert alert-info">Nothing coming up in this course yet@(Model.CanManage ? ". Add the first event above." : ".")</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var e in Model.Upcoming)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="badge @Badge(e.Type)"><i class="bi @Ico(e.Type) me-1"></i>@e.TypeLabel</span>
+                            <span class="text-muted small">@e.StartsAt.ToLocalTime().ToString("ddd d MMM")</span>
+                        </div>
+                        <h5 class="card-title mt-2 mb-1">@e.Title</h5>
+                        <div class="small"><i class="bi bi-clock me-1"></i>@e.StartsAt.ToLocalTime().ToString("HH:mm")@(e.EndsAt > e.StartsAt ? " - " + e.EndsAt.ToLocalTime().ToString("HH:mm") : "")</div>
+                        @if (!string.IsNullOrWhiteSpace(e.Location))
+                        {
+                            <div class="small"><i class="bi bi-geo-alt me-1"></i>@e.Location</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(e.Notes))
+                        {
+                            <p class="card-text small text-muted mt-2 mb-0">@e.Notes</p>
+                        }
+                    </div>
+                    @if (e.CanManage)
+                    {
+                        <div class="card-footer bg-white border-0">
+                            <form method="post" asp-controller="Calendar" asp-action="Delete" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@e.Id" />
+                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.Past.Count > 0)
+{
+    <h5 class="mt-4 mb-2">Past</h5>
+    <div class="card">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>When</th><th>What</th><th>Where</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.Past)
+                {
+                    <tr>
+                        <td>@e.StartsAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><span class="badge @Badge(e.Type) me-1">@e.TypeLabel</span>@e.Title</td>
+                        <td>@(string.IsNullOrWhiteSpace(e.Location) ? "-" : e.Location)</td>
+                        <td class="text-end">
+                            @if (e.CanManage)
+                            {
+                                <form method="post" asp-controller="Calendar" asp-action="Delete" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@e.Id" />
+                                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

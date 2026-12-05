@@ -72,6 +72,9 @@ public class AdminController : Controller
         var users = await query.OrderBy(u => u.FullName)
             .Select(u => new UserRowVm { Id = u.Id, FullName = u.FullName, Email = u.Email, Role = u.Role })
             .ToListAsync();
+        var numbers = await UserNumbers.MapAsync(_db);
+        foreach (var u in users) u.Number = numbers.TryGetValue(u.Id, out var n) ? n : 0;
+        users = users.OrderBy(u => u.Role).ThenBy(u => u.Number).ToList(); // sorted by No.
         ViewBag.Search = search;
         return View(new UsersPageVm { Users = users, RoleFilter = role });
     }

@@ -1,0 +1,75 @@
+@model LoginVm
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="auth-split">
+    <section class="auth-hero">
+        <a class="brand p-0" href="~/">
+            <img class="brand-logo" src="~/img/eduverse-mark.png" alt="" style="object-fit:contain;background:none;" />
+            EduVerse
+        </a>
+        <div>
+            <h1>Teach smarter. <span>Learn faster.</span></h1>
+            <p class="lead mb-4">One smart platform for courses, live QR attendance, learning materials and an AI study assistant.</p>
+            <div class="feature"><i class="bi bi-qr-code-scan"></i><div><strong>Live QR attendance</strong><span>Rotating codes every 5 seconds, no proxy check-ins.</span></div></div>
+            <div class="feature"><i class="bi bi-stars"></i><div><strong>AI quizzes &amp; assistant</strong><span>Generate quizzes and get answers straight from course materials.</span></div></div>
+            <div class="feature"><i class="bi bi-folder2-open"></i><div><strong>All materials in one place</strong><span>Upload once, every enrolled student can download.</span></div></div>
+        </div>
+        <small class="text-white-50">&copy; @DateTime.Now.Year EduVerse. Smart education platform.</small>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-box">
+            <a class="brand auth-mobile-brand p-0 mb-2" href="~/" style="color: var(--ev-ink); display: flex; align-items: center;">
+                <img src="~/img/eduverse-logo.png" alt="EduVerse" style="width:230px;max-width:100%;height:auto;display:block;margin:0 auto" />
+            </a>
+            <p class="text-muted text-center mb-4" style="font-weight:400;">Log in to continue to your workspace.</p>
+
+            @if (Model.Error != null)
+            {
+                <div class="alert alert-danger d-flex align-items-center"><i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.Error</div>
+            }
+
+            <form method="post" asp-controller="Account" asp-action="Login">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Email">Email</label>
+                    <input class="form-control form-control-lg" asp-for="Email" type="email" placeholder="you@example.com" required autofocus />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" asp-for="Password">Password</label>
+                    <input class="form-control form-control-lg" asp-for="Password" type="password" placeholder="Your password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Log in <i class="bi bi-arrow-right ms-1"></i></button>
+            </form>
+
+            <div class="divider">Demo accounts</div>
+            <button type="button" class="demo-chip" data-email="admin@eduverse.local" data-pass="Admin@123">
+                <span class="avatar" style="background:linear-gradient(135deg,#ef4444,#f59e0b)"><i class="bi bi-shield-lock-fill"></i></span>
+                <span><b>Admin</b><small>admin@eduverse.local</small></span><i class="bi bi-arrow-right-short"></i>
+            </button>
+            <button type="button" class="demo-chip" data-email="sara@eduverse.local" data-pass="Instructor@123">
+                <span class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="bi bi-easel2-fill"></i></span>
+                <span><b>Instructor</b><small>sara@eduverse.local</small></span><i class="bi bi-arrow-right-short"></i>
+            </button>
+            <button type="button" class="demo-chip" data-email="mona@eduverse.local" data-pass="Student@123">
+                <span class="avatar" style="background:linear-gradient(135deg,#06b6d4,#10b981)"><i class="bi bi-backpack2-fill"></i></span>
+                <span><b>Student</b><small>mona@eduverse.local</small></span><i class="bi bi-arrow-right-short"></i>
+            </button>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+<script>
+    document.querySelectorAll('.demo-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            document.getElementById('Email').value = chip.dataset.email;
+            document.getElementById('Password').value = chip.dataset.pass;
+            document.getElementById('Password').focus();
+        });
+    });
+</script>
+}

@@ -9,3 +9,6 @@ appsettings.json
 *.user
 *.bak
 .bak
+.bak-
+.eduverse-backups/
+uploads/

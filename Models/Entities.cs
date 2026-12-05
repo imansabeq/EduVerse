@@ -57,6 +57,7 @@ public class Material
 
 public class AttendanceSession
 {
+    public string Location { get; set; } = "";
     public int Id { get; set; }
     public int CourseId { get; set; }
     public Course? Course { get; set; }

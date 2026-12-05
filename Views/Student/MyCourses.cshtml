@@ -5,6 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="mb-0">My Courses</h3>
+    <a class="btn btn-primary me-2" href="@Url.Action("Index", "ProgressWeb")"><i class="bi bi-graph-up-arrow me-1"></i>My progress</a>
     <a class="btn btn-outline-primary" href="@Url.Action("Catalog", "Student")"><i class="bi bi-compass me-1"></i>Browse courses</a>
 </div>
 
@@ -29,6 +30,9 @@
                 <div class="card-footer bg-white border-0 pb-3">
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Materials", "Student", new { courseId = c.Id })">Materials</a>
                     <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Index", "Quiz", new { courseId = c.Id })">Quizzes</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "Calendar", new { courseId = c.Id })">Calendar</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "FeedbackWeb", new { id = c.Id })">Feedback</a>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Course", "GradebookWeb", new { id = c.Id })">Grades</a>
                 </div>
             </div>
         </div>

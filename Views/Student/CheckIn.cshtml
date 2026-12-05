@@ -6,7 +6,7 @@
 <h3 class="mb-4">Attendance Check-in</h3>
 
 <div class="row g-4">
-    <div class="col-md-5">
+    <div class="col-lg-4">
         <div class="card">
             <div class="card-body">
                 <p class="text-muted small">
@@ -29,7 +29,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-7">
+    <div class="col-lg-8">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Open sessions in your courses</h5>
@@ -40,13 +40,14 @@
                 else
                 {
                     <table class="table mb-0">
-                        <thead><tr><th>Session</th><th>Course</th><th>Open until</th><th></th></tr></thead>
+                                                <thead><tr><th>Session</th><th>Course</th><th>Where</th><th>Open until</th><th></th></tr></thead>
                         <tbody>
                             @foreach (var s in Model.ActiveSessions)
                             {
                                 <tr>
                                     <td>#@s.Id</td>
-                                    <td>@s.CourseTitle</td>
+                                                                        <td>@s.CourseTitle</td>
+                                    <td>@(string.IsNullOrWhiteSpace(s.Location) ? "-" : s.Location)</td>
                                     <td>@s.ExpiresAt.ToLocalTime().ToString("HH:mm")</td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="@Url.Action("CheckIn", "Student", new { sessionId = s.Id })">Use</a>
