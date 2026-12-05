@@ -44,11 +44,23 @@ Two short screen recordings of the running system.
 
 **Web app walkthrough (1:23)**: signing in as instructor and admin, uploading and downloading course material, generating a quiz from a lecture file with Gemini, and running a live attendance session with the rotating QR code.
 
-<!-- DROP-WEB-HERE -->
+
+
+https://github.com/user-attachments/assets/a1e9e019-9bc2-4607-ae75-0ff52d9a919c
+
+
+
+
+
+
 
 **Mobile app walkthrough (1:02)**: the Flutter client on a phone screen: signing in, the course catalog and enrollment, asking the AI assistant about course material, and taking a practice quiz.
 
-<!-- DROP-MOBILE-HERE -->
+
+
+https://github.com/user-attachments/assets/668eeffd-0d18-4c3b-bf01-30a334741725
+
+
 
 Also committed as mp4: [web](docs/eduverse-demo-web.mp4) and [mobile](docs/eduverse-demo-mobile.mp4).
 
